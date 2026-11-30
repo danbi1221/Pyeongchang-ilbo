@@ -23,6 +23,7 @@
     .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn-outline { border: 1px solid #cbd2d9; background: #fff; padding: 7px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; color: #1f2328; }
     .btn-outline:hover { background: #f8fafc; }
+    .btn-outline.active { background: #164e3f; color: #fff; border-color: #164e3f; }
     .btn-primary { border: none; background: #164e3f; color: #fff; padding: 8px 13px; border-radius: 4px; font-size: 13px; font-weight: 600; }
     .btn-primary:hover { background: #0e372c; }
     .btn-admin { border: none; background: #8b2635; color: #fff; padding: 8px 13px; border-radius: 4px; font-size: 13px; font-weight: 600; }
@@ -94,10 +95,20 @@
     .modal-box.narrow { max-width: 460px; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .modal-title { font-size: 22px; font-weight: 800; line-height: 1.38; margin-bottom: 8px; }
-    .modal-date { font-size: 12px; color: #68737d; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .modal-date { font-size: 12px; color: #68737d; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .reader-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; margin-bottom: 14px; font-size: 12px; color: #475569; }
+    .reader-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .reader-select { padding: 4px 8px; border: 1px solid #cbd2d9; border-radius: 4px; font-size: 12px; background: #fff; color: #1f2328; font-family: inherit; }
+    .btn-tool { border: 1px solid #cbd2d9; background: #fff; color: #1f2328; padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .btn-tool.active { background: #164e3f; color: #fff; border-color: #164e3f; }
     .modal-gallery { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
     .modal-photo { width: 100%; max-height: 420px; object-fit: contain; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 4px; display: block; }
     .modal-body { font-size: 15px; line-height: 1.75; color: #262b31; white-space: pre-line; min-height: 120px; }
+    .modal-body.font-serif { font-family: "Batang", "AppleMyungjo", Georgia, serif; }
+    .modal-body.size-sm { font-size: 13.5px; line-height: 1.68; }
+    .modal-body.size-md { font-size: 15px; line-height: 1.75; }
+    .modal-body.size-lg { font-size: 17.5px; line-height: 1.82; }
+    .modal-body.size-xl { font-size: 20px; line-height: 1.88; }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
@@ -266,7 +277,7 @@
     </div>
   </footer>
 
-  <!-- 1. 기사 상세보기 + 공감/댓글 + 작성기자 수정/삭제 모달 -->
+  <!-- 1. 기사 상세보기 + 글꼴/글자크기 조절 + 공감/댓글 + 수정/삭제 모달 -->
   <div class="modal-backdrop" id="articleModal">
     <div class="modal-box">
       <div class="modal-top">
@@ -279,8 +290,25 @@
       </div>
       <h2 class="modal-title" id="modalTitle"></h2>
       <div class="modal-date" id="modalDate"></div>
+
+      <div class="reader-toolbar">
+        <div class="reader-group">
+          <span>글꼴</span>
+          <select class="reader-select" id="fontFamilySelect" aria-label="본문 글꼴 선택">
+            <option value="sans">고딕체 (기본)</option>
+            <option value="serif">명조체 (신문 본문)</option>
+          </select>
+        </div>
+        <div class="reader-group">
+          <span>글자 크기</span>
+          <button type="button" class="btn-tool" id="fontSizeDownBtn">가-</button>
+          <button type="button" class="btn-tool active" id="fontSizeResetBtn">기본</button>
+          <button type="button" class="btn-tool" id="fontSizeUpBtn">가+</button>
+        </div>
+      </div>
+
       <div class="modal-gallery" id="modalGallery"></div>
-      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-body size-md" id="modalBody"></div>
 
       <div class="interact-box">
         <div class="like-row">
@@ -320,7 +348,7 @@
     </div>
   </div>
 
-  <!-- 3. 임명된 기자 전용 기사 작성/수정 모달 -->
+  <!-- 3. 임명된 기자 / 총관리자 전용 기사 작성/수정 모달 -->
   <div class="modal-backdrop" id="editorModal">
     <div class="modal-box">
       <div class="modal-top">
@@ -339,10 +367,10 @@
         <label>핵심 요약 (목록에 미리보기로 표시됩니다)</label>
         <input type="text" id="artSummary" placeholder="기사 핵심 내용을 1~2줄로 요약하세요" />
       </div>
-      <div class="form-group">
+      <div class="form-group hidden" id="pinOptionGroup">
         <div class="check-row">
           <input type="checkbox" id="artPinned" />
-          <label for="artPinned">주요뉴스 고정 (상단 대표 기사로 우선 노출)</label>
+          <label for="artPinned">주요뉴스 고정 (총관리자 전용 · 상단 대표 기사로 우선 노출)</label>
         </div>
       </div>
       <div class="form-group">
@@ -439,6 +467,8 @@
       "읍면·기관", "지부·종합뉴스", "문학광장", "동화연재", "건강정보", "구인구직"
     ];
 
+    const fontSizeSteps = ["size-sm", "size-md", "size-lg", "size-xl"];
+
     let articles = [];
     let reportersMap = {}; // key: lowercase email -> { email, reporterName, appointedAt }
     let currentUser = null;
@@ -449,6 +479,8 @@
     let keyword = "";
     let authMode = "login";
     let unsubscribeComments = null;
+    let readerFontFamily = "sans";
+    let readerFontSizeIndex = 1; // 0: 작게, 1: 기본, 2: 크게, 3: 아주 크게
 
     // 기사 이미지 목록 추출 (기존 단일 imageUrl 및 신규 images 배열 호환)
     function getArticleImages(article) {
@@ -482,12 +514,65 @@
     function isAppointedReporter() {
       return isSuperAdmin() || Boolean(getReporterInfo());
     }
-    // 규칙 3: 본인이 작성한 기사만 수정/삭제 가능 (총관리자는 전체 관리 가능)
+    // 본인이 작성한 기사만 수정/삭제 가능 (총관리자는 전체 관리 가능)
     function canManageArticle(article) {
       if (!currentUser || !article) return false;
       if (isSuperAdmin()) return true;
       return Boolean(getReporterInfo()) && article.authorUid === currentUser.uid;
     }
+
+    // 에디터 모달 내 '주요뉴스 고정' 옵션 노출 동기화 (총관리자 전용)
+    function syncPinOptionVisibility() {
+      const pinGroup = document.getElementById("pinOptionGroup");
+      const pinCheckbox = document.getElementById("artPinned");
+      if (isSuperAdmin()) {
+        pinGroup.classList.remove("hidden");
+        pinCheckbox.disabled = false;
+      } else {
+        pinGroup.classList.add("hidden");
+        pinCheckbox.checked = false;
+        pinCheckbox.disabled = true;
+      }
+    }
+
+    // 기사 본문 글꼴 및 글자 크기 적용
+    function applyReaderStyle() {
+      const bodyEl = document.getElementById("modalBody");
+      const selectEl = document.getElementById("fontFamilySelect");
+      const resetBtn = document.getElementById("fontSizeResetBtn");
+
+      selectEl.value = readerFontFamily;
+      bodyEl.classList.remove("font-serif", ...fontSizeSteps);
+      if (readerFontFamily === "serif") {
+        bodyEl.classList.add("font-serif");
+      }
+      bodyEl.classList.add(fontSizeSteps[readerFontSizeIndex]);
+      resetBtn.classList.toggle("active", readerFontSizeIndex === 1);
+    }
+
+    document.getElementById("fontFamilySelect").onchange = (e) => {
+      readerFontFamily = e.target.value;
+      applyReaderStyle();
+    };
+
+    document.getElementById("fontSizeDownBtn").onclick = () => {
+      if (readerFontSizeIndex > 0) {
+        readerFontSizeIndex -= 1;
+        applyReaderStyle();
+      }
+    };
+
+    document.getElementById("fontSizeResetBtn").onclick = () => {
+      readerFontSizeIndex = 1;
+      applyReaderStyle();
+    };
+
+    document.getElementById("fontSizeUpBtn").onclick = () => {
+      if (readerFontSizeIndex < fontSizeSteps.length - 1) {
+        readerFontSizeIndex += 1;
+        applyReaderStyle();
+      }
+    };
 
     // 상단 UI 권한별 버튼 표시 갱신
     function updateHeaderRoleUI() {
@@ -637,6 +722,7 @@
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       updateHeaderRoleUI();
+      syncPinOptionVisibility();
       if (currentArticleId) {
         const item = articles.find(a => a.id === currentArticleId);
         if (item) renderArticleDetail(item);
@@ -649,6 +735,7 @@
       if (!item) return;
       currentArticleId = id;
       renderArticleDetail(item);
+      applyReaderStyle();
       document.getElementById("articleModal").classList.add("open");
 
       try {
@@ -676,8 +763,9 @@
         <img class="modal-photo" src="${src}" alt="${item.title} 사진 ${idx + 1}" />
       `).join("");
       document.getElementById("modalBody").textContent = item.body;
+      applyReaderStyle();
 
-      // 규칙 3: 본인 작성 기사일 때만 수정·삭제 버튼 표시
+      // 본인 작성 기사일 때만 수정·삭제 버튼 표시 (총관리자는 전체 가능)
       const editBtn = document.getElementById("editArticleBtn");
       const delBtn = document.getElementById("deleteArticleBtn");
       if (canManageArticle(item)) {
@@ -698,7 +786,7 @@
         likeBtn.classList.remove("liked");
       }
 
-      // 규칙 4: 로그인/회원가입 독자만 댓글 작성 가능, 비로그인 차단
+      // 로그인/회원가입 독자만 댓글 작성 가능, 비로그인 차단
       const commentInputArea = document.getElementById("commentInputArea");
       if (currentUser) {
         commentInputArea.innerHTML = `
@@ -738,7 +826,7 @@
       }).join("");
     }
 
-    // 규칙 4: 공감(좋아요) 클릭 처리
+    // 공감(좋아요) 클릭 처리
     document.getElementById("likeArticleBtn").onclick = async () => {
       if (!currentUser) {
         alert("로그인 또는 회원가입한 독자만 기사 공감을 누를 수 있습니다.");
@@ -756,7 +844,7 @@
       }
     };
 
-    // 규칙 4: 댓글 등록
+    // 댓글 등록
     window.submitComment = async function() {
       if (!currentUser || !currentArticleId) return;
       const input = document.getElementById("newCommentInput");
@@ -781,7 +869,7 @@
       await deleteDoc(doc(db, "articles", currentArticleId, "comments", commentId));
     };
 
-    // 규칙 2 & 3: 기사 작성/수정 모달 열기
+    // 기사 작성/수정 모달 열기
     document.getElementById("openWriteBtn").onclick = () => {
       if (!isAppointedReporter()) {
         alert("총관리자가 임명한 기자만 기사를 작성할 수 있습니다.");
@@ -794,6 +882,7 @@
       document.getElementById("artCategory").value = "평창뉴스";
       document.getElementById("artTitle").value = "";
       document.getElementById("artSummary").value = "";
+      syncPinOptionVisibility();
       document.getElementById("artPinned").checked = false;
       document.getElementById("artImageUrl").value = "";
       document.getElementById("artImageFile").value = "";
@@ -815,7 +904,8 @@
       document.getElementById("artCategory").value = item.category;
       document.getElementById("artTitle").value = item.title;
       document.getElementById("artSummary").value = item.summary;
-      document.getElementById("artPinned").checked = Boolean(item.isPinned);
+      syncPinOptionVisibility();
+      document.getElementById("artPinned").checked = isSuperAdmin() ? Boolean(item.isPinned) : false;
       document.getElementById("artImageUrl").value = "";
       document.getElementById("artImageFile").value = "";
       renderImagePreviewGrid();
@@ -830,7 +920,6 @@
       const category = document.getElementById("artCategory").value;
       const title = document.getElementById("artTitle").value.trim();
       const summary = document.getElementById("artSummary").value.trim();
-      const isPinned = document.getElementById("artPinned").checked;
       const pendingUrl = document.getElementById("artImageUrl").value.trim();
       const finalImages = pendingUrl ? [...draftImages, pendingUrl] : [...draftImages];
       const body = document.getElementById("artBody").value.trim();
@@ -847,11 +936,16 @@
             alert("본인이 작성한 기사만 수정할 수 있습니다.");
             return;
           }
+          // 일반 기자는 주요뉴스 고정 여부를 변경할 수 없고 기존 값(기본 false)을 유지
+          const nextPinned = isSuperAdmin()
+            ? document.getElementById("artPinned").checked
+            : Boolean(target.isPinned);
+
           await updateDoc(doc(db, "articles", editingArticleId), {
             category,
             title,
             summary: summary || body.slice(0, 70) + "...",
-            isPinned,
+            isPinned: nextPinned,
             images: finalImages,
             imageUrl: finalImages[0] || "",
             body
@@ -863,6 +957,8 @@
           const authorName = isSuperAdmin()
             ? "편집국장"
             : (getReporterInfo()?.reporterName || currentUser.displayName || "평창일보 기자");
+          // 일반 기자가 새 기사를 작성할 때는 주요뉴스 고정이 불가함
+          const isPinned = isSuperAdmin() ? document.getElementById("artPinned").checked : false;
 
           await addDoc(collection(db, "articles"), {
             category,
@@ -888,7 +984,7 @@
       }
     };
 
-    // 규칙 3: 본인 작성 기사 삭제
+    // 본인 작성 기사 삭제 (총관리자는 전체 가능)
     document.getElementById("deleteArticleBtn").onclick = async () => {
       const item = articles.find(a => a.id === currentArticleId);
       if (!canManageArticle(item)) {
@@ -901,7 +997,7 @@
       alert("기사가 삭제되었습니다.");
     };
 
-    // 규칙 1: 총관리자의 기자 임명 및 해임
+    // 총관리자의 기자 임명 및 해임
     document.getElementById("openAdminBtn").onclick = () => {
       if (!isSuperAdmin()) return;
       renderReporterList();
