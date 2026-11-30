@@ -83,6 +83,14 @@
     .banner-box h3 { font-size: 15px; color: #164e3f; margin-bottom: 4px; }
     .banner-box p { font-size: 13px; color: #4b5563; }
 
+    .ad-card { display: block; background: #ffffff; border: 1px solid #d5dedb; border-radius: 4px; padding: 12px; margin-bottom: 12px; transition: border-color 0.15s ease; }
+    .ad-card:hover { border-color: #164e3f; }
+    .ad-tag { display: inline-block; font-size: 10px; font-weight: 700; color: #68737d; background: #eef2f1; padding: 1px 6px; border-radius: 3px; margin-bottom: 6px; }
+    .ad-card-img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 8px; display: block; }
+    .ad-card-title { font-size: 14px; font-weight: 800; color: #1f2328; margin-bottom: 3px; }
+    .ad-card-desc { font-size: 12px; color: #5c6672; }
+    .ad-manage-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 8px; font-size: 13px; }
+
     .site-footer { background: #222831; color: #b8c0ca; font-size: 12px; padding: 22px 0 30px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #37404c; color: #e5e9ef; }
 
@@ -176,6 +184,7 @@
         <button class="btn-outline" id="toggleSearchBtn">기사검색</button>
         <button class="btn-outline" id="openAuthBtn">로그인 / 회원가입</button>
         <button class="btn-primary hidden" id="openWriteBtn">✍ 기사쓰기</button>
+        <button class="btn-admin hidden" id="openAdAdminBtn">📢 광고 배너 관리</button>
         <button class="btn-admin hidden" id="openAdminBtn">⚙ 기자임명 관리</button>
         <button class="btn-outline hidden" id="logoutBtn">로그아웃</button>
       </div>
@@ -251,6 +260,8 @@
           </div>
           <ul class="rank-list" id="popularList"></ul>
         </div>
+
+        <div id="adBannerArea"></div>
 
         <div class="banner-box">
           <h3>기사제보 및 독자투고</h3>
@@ -427,7 +438,55 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (실시간 기사, 회원인증, 권한 관리) -->
+  <!-- 5. 총관리자 전용 광고 배너 게시·수정·삭제 모달 -->
+  <div class="modal-backdrop" id="adAdminModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong style="font-size:17px; color:#8b2635;" id="adFormHeading">📢 총관리자 전용 - 광고 배너 게시</strong>
+        <button class="btn-outline" onclick="closeModal('adAdminModal')">닫기 ✕</button>
+      </div>
+      <p style="font-size:13px; color:#4b5563; margin-bottom:14px;">
+        광고 배너 게시, 수정, 삭제는 <strong>총관리자만</strong> 수행할 수 있습니다.
+      </p>
+      <div class="form-group">
+        <label>광고 제목 (광고주·기관명 등)</label>
+        <input type="text" id="adTitleInput" placeholder="예: 평창 특산물 직거래 장터 안내" />
+      </div>
+      <div class="form-group">
+        <label>광고 문구 / 요약</label>
+        <input type="text" id="adDescInput" placeholder="예: 2026년 겨울 평창 지역 농특산물 기획전" />
+      </div>
+      <div class="form-group">
+        <label>연결 링크 주소 (선택 · https://...)</label>
+        <input type="text" id="adLinkInput" placeholder="https://example.com" />
+      </div>
+      <div class="form-group">
+        <label>배너 이미지 주소 또는 파일 첨부 (선택)</label>
+        <div class="image-upload-box">
+          <input type="text" id="adImageUrlInput" placeholder="이미지 주소(https://...) 입력" />
+          <div class="image-upload-row">
+            <input type="file" id="adImageFileInput" accept="image/*" style="width:auto; flex:1; min-width:180px; font-size:12px; padding:6px;" />
+            <button type="button" class="btn-outline" id="clearAdImageBtn" style="padding:6px 10px; font-size:12px;">이미지 지우기</button>
+          </div>
+          <div id="adImagePreviewWrap" class="hidden" style="margin-top:10px;">
+            <img id="adImagePreview" src="" alt="광고 배너 미리보기" style="width:100%; max-height:140px; object-fit:cover; border-radius:4px; border:1px solid #d5dedb;" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:20px;">
+        <button type="button" class="btn-outline hidden" id="cancelAdEditBtn">수정 취소</button>
+        <button type="button" class="btn-admin" id="saveAdBtn">광고 배너 게시</button>
+      </div>
+
+      <div class="sec-head">
+        <h2>게시 중인 광고 배너 목록</h2>
+        <span>총관리자 수정·삭제</span>
+      </div>
+      <div id="adManageListArea"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (실시간 기사, 회원인증, 권한 관리, 광고 배너) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -470,10 +529,13 @@
     const fontSizeSteps = ["size-sm", "size-md", "size-lg", "size-xl"];
 
     let articles = [];
+    let adBanners = [];
     let reportersMap = {}; // key: lowercase email -> { email, reporterName, appointedAt }
     let currentUser = null;
     let currentArticleId = null;
     let editingArticleId = null;
+    let editingAdId = null;
+    let draftAdImage = "";
     let draftImages = [];
     let selectedCategory = "전체보기";
     let keyword = "";
@@ -574,11 +636,12 @@
       }
     };
 
-    // 상단 UI 권한별 버튼 표시 갱신
+    // 상단 UI 권한별 버튼 표시 갱신 (광고 배너 관리는 총관리자만 표시)
     function updateHeaderRoleUI() {
       const badgeEl = document.getElementById("userStatusBadge");
       const openAuthBtn = document.getElementById("openAuthBtn");
       const openWriteBtn = document.getElementById("openWriteBtn");
+      const openAdAdminBtn = document.getElementById("openAdAdminBtn");
       const openAdminBtn = document.getElementById("openAdminBtn");
       const logoutBtn = document.getElementById("logoutBtn");
 
@@ -586,6 +649,7 @@
         badgeEl.classList.add("hidden");
         openAuthBtn.classList.remove("hidden");
         openWriteBtn.classList.add("hidden");
+        openAdAdminBtn.classList.add("hidden");
         openAdminBtn.classList.add("hidden");
         logoutBtn.classList.add("hidden");
         return;
@@ -598,17 +662,216 @@
       if (isSuperAdmin()) {
         badgeEl.textContent = "총관리자";
         openWriteBtn.classList.remove("hidden");
+        openAdAdminBtn.classList.remove("hidden");
         openAdminBtn.classList.remove("hidden");
       } else if (getReporterInfo()) {
         badgeEl.textContent = `임명기자 · ${getReporterInfo().reporterName}`;
         openWriteBtn.classList.remove("hidden");
+        openAdAdminBtn.classList.add("hidden");
         openAdminBtn.classList.add("hidden");
       } else {
         badgeEl.textContent = `독자 · ${currentUser.displayName || currentUser.email}`;
         openWriteBtn.classList.add("hidden");
+        openAdAdminBtn.classList.add("hidden");
         openAdminBtn.classList.add("hidden");
       }
     }
+
+    // 광고 배너 렌더링 (사이드바 및 총관리자 관리 목록)
+    function sanitizeAdLink(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function renderAdBanners() {
+      const area = document.getElementById("adBannerArea");
+      if (!area) return;
+      if (!adBanners.length) {
+        area.innerHTML = "";
+        return;
+      }
+      area.innerHTML = adBanners.map(ad => {
+        const safeLink = sanitizeAdLink(ad.linkUrl);
+        const imgHtml = ad.imageUrl ? `<img class="ad-card-img" src="${ad.imageUrl}" alt="${ad.title}" />` : "";
+        const descHtml = ad.description ? `<p class="ad-card-desc">${ad.description}</p>` : "";
+        const inner = `
+          <span class="ad-tag">AD · 광고</span>
+          ${imgHtml}
+          <div class="ad-card-title">${ad.title}</div>
+          ${descHtml}
+        `;
+        if (safeLink) {
+          return `<a class="ad-card" href="${safeLink}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+        }
+        return `<div class="ad-card">${inner}</div>`;
+      }).join("");
+    }
+
+    function updateAdImagePreview(src) {
+      draftAdImage = src || "";
+      const wrap = document.getElementById("adImagePreviewWrap");
+      const img = document.getElementById("adImagePreview");
+      if (draftAdImage) {
+        img.src = draftAdImage;
+        wrap.classList.remove("hidden");
+      } else {
+        img.src = "";
+        wrap.classList.add("hidden");
+      }
+    }
+
+    function resetAdForm() {
+      editingAdId = null;
+      document.getElementById("adFormHeading").textContent = "📢 총관리자 전용 - 광고 배너 게시";
+      document.getElementById("saveAdBtn").textContent = "광고 배너 게시";
+      document.getElementById("cancelAdEditBtn").classList.add("hidden");
+      document.getElementById("adTitleInput").value = "";
+      document.getElementById("adDescInput").value = "";
+      document.getElementById("adLinkInput").value = "";
+      document.getElementById("adImageUrlInput").value = "";
+      document.getElementById("adImageFileInput").value = "";
+      updateAdImagePreview("");
+    }
+
+    function renderAdManageList() {
+      const area = document.getElementById("adManageListArea");
+      if (!area) return;
+      if (!isSuperAdmin()) {
+        area.innerHTML = `<p class="empty-msg">총관리자만 광고 배너를 관리할 수 있습니다.</p>`;
+        return;
+      }
+      if (!adBanners.length) {
+        area.innerHTML = `<p class="empty-msg">등록된 광고 배너가 없습니다.</p>`;
+        return;
+      }
+      area.innerHTML = adBanners.map(ad => `
+        <div class="ad-manage-row">
+          <div style="min-width:0; flex:1;">
+            <strong>${ad.title}</strong>
+            <div style="font-size:12px; color:#64748b;">${ad.description || "설명 없음"}${ad.linkUrl ? ` · ${ad.linkUrl}` : ""}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn-outline" style="padding:5px 9px; font-size:12px;" onclick="startEditAd('${ad.id}')">수정</button>
+            <button type="button" class="btn-danger" onclick="deleteAdBanner('${ad.id}')">삭제</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("openAdAdminBtn").onclick = () => {
+      if (!isSuperAdmin()) {
+        alert("광고 배너 관리는 총관리자만 이용할 수 있습니다.");
+        return;
+      }
+      resetAdForm();
+      renderAdManageList();
+      document.getElementById("adAdminModal").classList.add("open");
+    };
+
+    document.getElementById("cancelAdEditBtn").onclick = resetAdForm;
+
+    document.getElementById("adImageUrlInput").addEventListener("change", (e) => {
+      const url = e.target.value.trim();
+      updateAdImagePreview(url);
+    });
+
+    document.getElementById("adImageFileInput").addEventListener("change", async (e) => {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 640, 0.72);
+        document.getElementById("adImageUrlInput").value = "";
+        updateAdImagePreview(compressed);
+      } catch (err) {
+        alert("배너 이미지 처리 오류: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("clearAdImageBtn").onclick = () => {
+      document.getElementById("adImageUrlInput").value = "";
+      document.getElementById("adImageFileInput").value = "";
+      updateAdImagePreview("");
+    };
+
+    window.startEditAd = function(adId) {
+      if (!isSuperAdmin()) {
+        alert("광고 배너 수정은 총관리자만 가능합니다.");
+        return;
+      }
+      const ad = adBanners.find(item => item.id === adId);
+      if (!ad) return;
+      editingAdId = ad.id;
+      document.getElementById("adFormHeading").textContent = "📢 총관리자 전용 - 광고 배너 수정";
+      document.getElementById("saveAdBtn").textContent = "수정 내용 저장";
+      document.getElementById("cancelAdEditBtn").classList.remove("hidden");
+      document.getElementById("adTitleInput").value = ad.title || "";
+      document.getElementById("adDescInput").value = ad.description || "";
+      document.getElementById("adLinkInput").value = ad.linkUrl || "";
+      const isDataUrl = (ad.imageUrl || "").startsWith("data:");
+      document.getElementById("adImageUrlInput").value = isDataUrl ? "" : (ad.imageUrl || "");
+      updateAdImagePreview(ad.imageUrl || "");
+    };
+
+    document.getElementById("saveAdBtn").onclick = async () => {
+      if (!isSuperAdmin()) {
+        alert("광고 배너 게시 및 수정은 총관리자만 가능합니다.");
+        return;
+      }
+      const title = document.getElementById("adTitleInput").value.trim();
+      const description = document.getElementById("adDescInput").value.trim();
+      const linkUrl = sanitizeAdLink(document.getElementById("adLinkInput").value);
+      const urlField = document.getElementById("adImageUrlInput").value.trim();
+      const imageUrl = urlField || draftAdImage || "";
+
+      if (!title) {
+        alert("광고 제목을 입력해 주세요.");
+        return;
+      }
+
+      try {
+        if (editingAdId) {
+          await updateDoc(doc(db, "adBanners", editingAdId), {
+            title,
+            description,
+            linkUrl,
+            imageUrl,
+            updatedAt: Date.now()
+          });
+          alert("광고 배너가 수정되었습니다.");
+        } else {
+          await addDoc(collection(db, "adBanners"), {
+            title,
+            description,
+            linkUrl,
+            imageUrl,
+            createdAt: Date.now()
+          });
+          alert("광고 배너가 게시되었습니다.");
+        }
+        resetAdForm();
+      } catch (err) {
+        alert("광고 배너 저장 오류: " + err.message);
+      }
+    };
+
+    window.deleteAdBanner = async function(adId) {
+      if (!isSuperAdmin()) {
+        alert("광고 배너 삭제는 총관리자만 가능합니다.");
+        return;
+      }
+      if (!confirm("이 광고 배너를 삭제하시겠습니까?")) return;
+      try {
+        await deleteDoc(doc(db, "adBanners", adId));
+        if (editingAdId === adId) resetAdForm();
+        alert("광고 배너가 삭제되었습니다.");
+      } catch (err) {
+        alert("광고 배너 삭제 오류: " + err.message);
+      }
+    };
 
     // 다중 이미지 미리보기 및 압축 헬퍼
     function renderImagePreviewGrid() {
@@ -708,6 +971,14 @@
       }
     });
 
+    // 실시간 광고 배너 구독
+    const qAds = query(collection(db, "adBanners"), orderBy("createdAt", "desc"));
+    onSnapshot(qAds, (snapshot) => {
+      adBanners = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAdBanners();
+      renderAdManageList();
+    });
+
     // 실시간 임명 기자 명단 구독
     onSnapshot(collection(db, "reporters"), (snapshot) => {
       reportersMap = {};
@@ -723,6 +994,10 @@
       currentUser = user;
       updateHeaderRoleUI();
       syncPinOptionVisibility();
+      renderAdManageList();
+      if (!isSuperAdmin()) {
+        closeModal("adAdminModal");
+      }
       if (currentArticleId) {
         const item = articles.find(a => a.id === currentArticleId);
         if (item) renderArticleDetail(item);
@@ -936,7 +1211,6 @@
             alert("본인이 작성한 기사만 수정할 수 있습니다.");
             return;
           }
-          // 일반 기자는 주요뉴스 고정 여부를 변경할 수 없고 기존 값(기본 false)을 유지
           const nextPinned = isSuperAdmin()
             ? document.getElementById("artPinned").checked
             : Boolean(target.isPinned);
@@ -957,7 +1231,6 @@
           const authorName = isSuperAdmin()
             ? "편집국장"
             : (getReporterInfo()?.reporterName || currentUser.displayName || "평창일보 기자");
-          // 일반 기자가 새 기사를 작성할 때는 주요뉴스 고정이 불가함
           const isPinned = isSuperAdmin() ? document.getElementById("artPinned").checked : false;
 
           await addDoc(collection(db, "articles"), {
@@ -1256,7 +1529,7 @@
       renderMainFeed();
     };
     document.getElementById("closeModalBtn").onclick = () => closeModal("articleModal");
-    ["articleModal", "authModal", "editorModal", "adminModal"].forEach(modalId => {
+    ["articleModal", "authModal", "editorModal", "adminModal", "adAdminModal"].forEach(modalId => {
       document.getElementById(modalId).onclick = (e) => {
         if (e.target.id === modalId) closeModal(modalId);
       };
@@ -1266,6 +1539,7 @@
     renderNav();
     renderMainFeed();
     renderSideSections();
+    renderAdBanners();
   </script>
 </body>
 </html>
