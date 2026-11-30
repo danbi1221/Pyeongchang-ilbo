@@ -6,117 +6,97 @@
   <title>평창일보 - 해발 700m 평창의 생생한 현장, 바른 언론 평창일보</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #1c2229; background: #eef1f4; line-height: 1.58; }
+    body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #1f2328; background: #f4f5f7; line-height: 1.55; }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
 
-    /* 상단 유틸리티 바 (날짜 · 평창 날씨 · 회원/매체 링크) */
-    .util-bar { background: #162230; color: #dce3ec; font-size: 12px; padding: 7px 0; border-bottom: 1px solid #25364a; }
-    .util-inner { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .util-brief { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .date-text { font-weight: 700; color: #ffffff; }
-    .weather-pill { background: rgba(255, 255, 255, 0.1); color: #b7ebd9; padding: 2px 9px; border-radius: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-    .util-links { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    .role-pill { background: #225c4b; color: #d6fff0; padding: 2px 9px; border-radius: 10px; font-weight: 700; font-size: 11px; }
+    .util-bar { background: #1d2633; color: #d8dee6; font-size: 12px; padding: 6px 0; }
+    .util-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .util-links { display: flex; gap: 12px; align-items: center; }
+    .util-links a:hover { text-decoration: underline; }
+    .role-pill { background: #2b384b; color: #9ee6cf; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 11px; }
 
-    /* 신문 제호 헤더 */
-    .site-header { background: #ffffff; border-bottom: 3px solid #134638; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
-    .header-main { display: flex; justify-content: space-between; align-items: center; padding: 20px 0 18px; gap: 14px; flex-wrap: wrap; }
-    .logo-wrap { display: flex; flex-direction: column; }
-    .logo-kicker { font-size: 11px; font-weight: 700; color: #1f6b55; letter-spacing: 1px; margin-bottom: 2px; }
-    .logo-title { font-size: 34px; font-weight: 900; color: #134638; letter-spacing: -1.8px; line-height: 1.05; }
-    .logo-sub { font-size: 12.5px; color: #576270; margin-top: 5px; }
+    .site-header { background: #ffffff; border-bottom: 2px solid #164e3f; }
+    .header-main { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
+    .logo-title { font-size: 32px; font-weight: 900; color: #164e3f; letter-spacing: -1.5px; }
+    .logo-sub { font-size: 12px; color: #5c6672; margin-top: 2px; }
     .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    .btn-outline { border: 1px solid #c6ced7; background: #fff; padding: 7px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; color: #1f2328; transition: background 0.15s, border-color 0.15s; }
-    .btn-outline:hover { background: #f4f7f9; border-color: #9aa7b6; }
-    .btn-primary { border: none; background: #134638; color: #fff; padding: 8px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; transition: background 0.15s; }
-    .btn-primary:hover { background: #0c3127; }
-    .btn-admin { border: none; background: #8b2635; color: #fff; padding: 8px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; }
-    .btn-admin:hover { background: #6e1c28; }
+    .btn-outline { border: 1px solid #cbd2d9; background: #fff; padding: 7px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; color: #1f2328; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-primary { border: none; background: #164e3f; color: #fff; padding: 8px 13px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+    .btn-primary:hover { background: #0e372c; }
+    .btn-admin { border: none; background: #8b2635; color: #fff; padding: 8px 13px; border-radius: 4px; font-size: 13px; font-weight: 600; }
     .btn-danger { border: 1px solid #e0a8b0; background: #fff5f6; color: #b42318; padding: 6px 11px; border-radius: 4px; font-size: 12px; font-weight: 600; }
     .hidden { display: none !important; }
 
-    /* 카테고리 내비게이션 */
-    .nav-bar { background: #134638; color: #fff; overflow-x: auto; white-space: nowrap; }
+    .nav-bar { background: #164e3f; color: #fff; overflow-x: auto; white-space: nowrap; }
     .nav-list { display: flex; list-style: none; }
-    .nav-item button { background: transparent; border: none; color: #e6f2ee; padding: 11px 14px; font-size: 13.5px; font-weight: 600; transition: background 0.15s; }
-    .nav-item button.active, .nav-item button:hover { background: #0a2a21; color: #ffffff; box-shadow: inset 0 -3px 0 #7be0be; }
+    .nav-item button { background: transparent; border: none; color: #e8f1ee; padding: 11px 13px; font-size: 14px; font-weight: 600; }
+    .nav-item button.active, .nav-item button:hover { background: #0e372c; color: #ffffff; }
 
-    /* 검색창 */
-    .search-drawer { display: none; background: #eaf0ee; border-bottom: 1px solid #cdd8d4; padding: 12px 0; }
+    .search-drawer { display: none; background: #eef2f1; border-bottom: 1px solid #d5dedb; padding: 12px 0; }
     .search-drawer.open { display: block; }
     .search-form { display: flex; gap: 8px; }
-    .search-form input { flex: 1; padding: 9px 12px; border: 1px solid #b3c1bc; border-radius: 4px; font-size: 14px; background: #fff; }
+    .search-form input { flex: 1; padding: 9px 12px; border: 1px solid #b8c4c0; border-radius: 4px; font-size: 14px; }
 
-    /* 지면 3단 레이아웃 */
-    .main-grid { display: grid; grid-template-columns: 1.58fr 1.12fr 0.86fr; gap: 18px; margin: 18px auto 30px; }
-    .panel { background: #ffffff; border: 1px solid #dce2e8; border-radius: 5px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #134638; padding-bottom: 8px; margin-bottom: 14px; }
-    .sec-head h2 { font-size: 17px; font-weight: 800; color: #134638; letter-spacing: -0.3px; }
+    .main-grid { display: grid; grid-template-columns: 1.55fr 1.15fr 0.85fr; gap: 18px; margin: 16px auto 28px; }
+    .panel { background: #ffffff; border: 1px solid #dfe3e8; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #164e3f; padding-bottom: 8px; margin-bottom: 14px; }
+    .sec-head h2 { font-size: 17px; font-weight: 800; color: #164e3f; }
     .sec-head span { font-size: 12px; color: #68737d; }
 
-    /* 메인 톱 기사 & 서브 카드 */
     .hero-card { cursor: pointer; }
-    .hero-thumb { position: relative; width: 100%; height: 245px; border-radius: 4px; background: linear-gradient(135deg, #164e3f, #3b7a66); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin-bottom: 12px; overflow: hidden; }
-    .hero-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
-    .hero-card:hover .hero-thumb img { transform: scale(1.02); }
-    .hero-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.62), rgba(0,0,0,0.06)); }
-    .hero-thumb > div { position: relative; z-index: 1; }
-    .photo-count-tag { display: inline-block; background: rgba(0,0,0,0.68); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; margin-left: 6px; }
-    .badge { display: inline-block; background: #134638; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 3px; margin-bottom: 4px; width: fit-content; }
-    .hero-title { font-size: 22px; font-weight: 800; line-height: 1.36; margin-bottom: 8px; color: #111827; letter-spacing: -0.5px; }
-    .hero-card:hover .hero-title { color: #134638; }
-    .hero-desc { font-size: 14px; color: #4b5563; line-height: 1.55; }
+    .hero-thumb { position: relative; width: 100%; height: 230px; border-radius: 4px; background: linear-gradient(135deg, #215c4b, #4c8c77); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin-bottom: 12px; overflow: hidden; }
+    .hero-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.05)); }
+    .hero-thumb .badge { position: relative; z-index: 1; }
+    .photo-count-tag { position: relative; z-index: 1; display: inline-block; background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; margin-left: 6px; }
+    .badge { display: inline-block; background: #164e3f; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 3px; margin-bottom: 6px; width: fit-content; }
+    .hero-title { font-size: 21px; font-weight: 800; line-height: 1.35; margin-bottom: 8px; }
+    .hero-desc { font-size: 14px; color: #4b5563; }
 
-    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eaedf1; }
-    .sub-card { cursor: pointer; border: 1px solid #e7ebf0; padding: 11px; border-radius: 4px; background: #fcfdfd; transition: border-color 0.15s, background 0.15s; }
-    .sub-card:hover { background: #f5f9f7; border-color: #bdd1ca; }
-    .sub-card-img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 8px; display: block; }
-    .sub-card h3 { font-size: 15px; font-weight: 700; margin: 4px 0 6px; line-height: 1.38; color: #111827; }
-    .sub-card p { font-size: 13px; color: #5c6672; line-height: 1.48; }
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eceff3; }
+    .sub-card { cursor: pointer; border: 1px solid #eceff3; padding: 11px; border-radius: 4px; }
+    .sub-card:hover { background: #f9fbfa; }
+    .sub-card-img { width: 100%; height: 115px; object-fit: cover; border-radius: 4px; margin-bottom: 8px; display: block; }
+    .sub-card h3 { font-size: 15px; font-weight: 700; margin: 4px 0 6px; line-height: 1.38; }
+    .sub-card p { font-size: 13px; color: #5c6672; }
 
-    /* 뉴스 목록 & 랭킹 */
     .news-list { list-style: none; }
     .news-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eceff3; cursor: pointer; }
     .news-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .news-item:hover .item-title { color: #134638; text-decoration: underline; }
+    .news-item:hover .item-title { color: #164e3f; text-decoration: underline; }
     .news-item-text { flex: 1; min-width: 0; }
-    .news-thumb-sm { width: 82px; height: 58px; object-fit: cover; border-radius: 4px; flex-shrink: 0; border: 1px solid #e5e7eb; }
-    .item-meta { font-size: 11.5px; color: #134638; font-weight: 700; margin-bottom: 3px; }
-    .item-title { font-size: 14.5px; font-weight: 700; line-height: 1.4; color: #1f2937; }
-    .item-summary { font-size: 12.5px; color: #5c6672; margin-top: 4px; line-height: 1.45; }
+    .news-thumb-sm { width: 78px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+    .item-meta { font-size: 12px; color: #164e3f; font-weight: 700; margin-bottom: 3px; }
+    .item-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+    .item-summary { font-size: 13px; color: #5c6672; margin-top: 4px; }
 
     .rank-list { list-style: none; }
-    .rank-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #eceff3; cursor: pointer; font-size: 13.5px; color: #1f2937; }
-    .rank-item:last-child { border-bottom: none; }
-    .rank-item:hover span:last-child { color: #134638; text-decoration: underline; }
-    .rank-num { width: 22px; height: 22px; background: #134638; color: #fff; font-size: 12px; font-weight: 800; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rank-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #eceff3; cursor: pointer; font-size: 14px; }
+    .rank-num { width: 22px; height: 22px; background: #164e3f; color: #fff; font-size: 12px; font-weight: 800; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* 사이드 안내 배너 */
-    .banner-box { background: linear-gradient(180deg, #f5faf8, #ebf3f0); border: 1px solid #c9dcd5; border-left: 4px solid #134638; border-radius: 4px; padding: 13px 14px; margin-bottom: 12px; }
-    .banner-box h3 { font-size: 14.5px; color: #134638; margin-bottom: 4px; font-weight: 800; }
-    .banner-box p { font-size: 12.5px; color: #4b5563; line-height: 1.5; }
+    .banner-box { background: #f2f7f5; border: 1px solid #cfe0da; border-radius: 4px; padding: 13px; margin-bottom: 12px; }
+    .banner-box h3 { font-size: 15px; color: #164e3f; margin-bottom: 4px; }
+    .banner-box p { font-size: 13px; color: #4b5563; }
 
-    /* 푸터 */
-    .site-footer { background: #1b222c; color: #b8c0ca; font-size: 12px; padding: 24px 0 32px; border-top: 3px solid #134638; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #323c4a; color: #e5e9ef; font-weight: 600; }
-    .footer-copy { line-height: 1.7; color: #9aa5b4; }
+    .site-footer { background: #222831; color: #b8c0ca; font-size: 12px; padding: 22px 0 30px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #37404c; color: #e5e9ef; }
 
     .empty-msg { padding: 18px 0; color: #68737d; font-size: 13px; }
 
     /* 모달 및 폼 스타일 */
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); z-index: 100; padding: 18px; overflow-y: auto; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; padding: 18px; overflow-y: auto; }
     .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
-    .modal-box { background: #fff; max-width: 740px; width: 100%; border-radius: 6px; padding: 24px; margin-top: 24px; margin-bottom: 24px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal-box { background: #fff; max-width: 720px; width: 100%; border-radius: 6px; padding: 22px; margin-top: 24px; margin-bottom: 24px; }
     .modal-box.narrow { max-width: 460px; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .modal-title { font-size: 23px; font-weight: 800; line-height: 1.38; margin-bottom: 8px; color: #111827; }
+    .modal-title { font-size: 22px; font-weight: 800; line-height: 1.38; margin-bottom: 8px; }
     .modal-date { font-size: 12px; color: #68737d; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .modal-gallery { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
-    .modal-photo { width: 100%; max-height: 430px; object-fit: contain; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 4px; display: block; }
-    .modal-body { font-size: 15.5px; line-height: 1.8; color: #22272e; white-space: pre-line; min-height: 120px; }
+    .modal-gallery { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .modal-photo { width: 100%; max-height: 420px; object-fit: contain; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 4px; display: block; }
+    .modal-body { font-size: 15px; line-height: 1.75; color: #262b31; white-space: pre-line; min-height: 120px; }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
@@ -134,13 +114,13 @@
 
     .tab-row { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
     .tab-btn { border: 1px solid #cbd2d9; background: #f8fafc; padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: 700; }
-    .tab-btn.active { background: #134638; color: #fff; border-color: #134638; }
+    .tab-btn.active { background: #164e3f; color: #fff; border-color: #164e3f; }
 
     /* 기사 공감 및 댓글 영역 */
     .interact-box { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e5e7eb; }
     .like-row { display: flex; justify-content: center; margin-bottom: 18px; }
-    .btn-like { border: 1px solid #134638; background: #fff; color: #134638; padding: 9px 20px; border-radius: 20px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-like.liked { background: #134638; color: #fff; }
+    .btn-like { border: 1px solid #164e3f; background: #fff; color: #164e3f; padding: 9px 20px; border-radius: 20px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-like.liked { background: #164e3f; color: #fff; }
     .comment-head { font-size: 15px; font-weight: 800; margin-bottom: 10px; color: #1f2328; }
     .comment-form { display: flex; gap: 8px; margin-bottom: 14px; }
     .comment-form input { flex: 1; padding: 9px 11px; border: 1px solid #cbd2d9; border-radius: 4px; font-size: 13px; }
@@ -153,30 +133,26 @@
     @media (max-width: 920px) {
       .main-grid { grid-template-columns: 1fr; }
       .sub-grid { grid-template-columns: 1fr; }
-      .logo-title { font-size: 28px; }
+      .logo-title { font-size: 26px; }
     }
   </style>
 </head>
 <body>
   <div class="util-bar">
     <div class="container util-inner">
-      <div class="util-brief">
-        <span id="todayDate" class="date-text">평창 지역 종합 인터넷신문</span>
-        <span id="weatherBadge" class="weather-pill">🌤 평창 날씨 확인 중...</span>
-      </div>
+      <span id="todayDate">평창 지역 종합 인터넷신문</span>
       <div class="util-links">
         <span id="userStatusBadge" class="role-pill hidden"></span>
-        <a href="#footerInfo">매체소개</a>
-        <a href="#sideBanner">기사제보</a>
-        <a href="#sideBanner">광고안내</a>
+        <a href="https://example.com/about" target="_blank" rel="noopener noreferrer">매체소개</a>
+        <a href="https://example.com/report" target="_blank" rel="noopener noreferrer">기사제보</a>
+        <a href="https://example.com/ad" target="_blank" rel="noopener noreferrer">광고안내</a>
       </div>
     </div>
   </div>
 
   <header class="site-header">
     <div class="container header-main">
-      <div class="logo-wrap">
-        <span class="logo-kicker">PYEONGCHANG ILBO · 강원특별자치도 평창군</span>
+      <div>
         <div class="logo-title">평창일보</div>
         <div class="logo-sub">해발 700m 평창의 생생한 현장, 바른 언론 평창일보</div>
       </div>
@@ -281,7 +257,7 @@
         <span>칼럼니스트</span>
         <span>청소년보호정책</span>
       </div>
-      <p class="footer-copy">평창일보 │ 등록번호 : │ 발행·편집인 : │ 주소 : 강원특별자치도 평창군 │ 전화 : <br />© 평창일보. All rights reserved.</p>
+      <p>평창일보 │ 등록번호 : │ 발행·편집인 : │ 주소 : 강원특별자치도 평창군 │ 전화 : </p>
     </div>
   </footer>
 
@@ -316,7 +292,7 @@
   <div class="modal-backdrop" id="authModal">
     <div class="modal-box narrow">
       <div class="modal-top">
-        <strong style="font-size:17px; color:#134638;">평창일보 회원 인증</strong>
+        <strong style="font-size:17px; color:#164e3f;">평창일보 회원 인증</strong>
         <button class="btn-outline" onclick="closeModal('authModal')">닫기 ✕</button>
       </div>
       <div class="tab-row">
@@ -343,7 +319,7 @@
   <div class="modal-backdrop" id="editorModal">
     <div class="modal-box">
       <div class="modal-top">
-        <strong style="font-size:17px; color:#134638;" id="editorHeading">새 기사 작성 및 업로드</strong>
+        <strong style="font-size:17px; color:#164e3f;" id="editorHeading">새 기사 작성 및 업로드</strong>
         <button class="btn-outline" onclick="closeModal('editorModal')">닫기 ✕</button>
       </div>
       <div class="form-group">
@@ -424,35 +400,6 @@
       onSnapshot, query, orderBy, arrayUnion, arrayRemove, increment
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // 상단 날짜 및 평창 날씨 표시
-    function renderDateAndWeather() {
-      const now = new Date();
-      const weekdays = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-      const dateStr = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${weekdays[now.getDay()]}`;
-      document.getElementById("todayDate").textContent = dateStr;
-
-      const weatherEl = document.getElementById("weatherBadge");
-      fetch("https://api.open-meteo.com/v1/forecast?latitude=37.3706&longitude=128.3906&current=temperature_2m,weather_code&timezone=Asia%2FSeoul")
-        .then(res => res.ok ? res.json() : Promise.reject())
-        .then(data => {
-          const temp = Math.round(data.current.temperature_2m);
-          const code = data.current.weather_code;
-          let icon = "🌤";
-          let desc = "맑음";
-          if (code === 0) { icon = "☀️"; desc = "맑음"; }
-          else if ([1, 2, 3].includes(code)) { icon = "⛅"; desc = "구름조금·흐림"; }
-          else if ([45, 48].includes(code)) { icon = "🌫"; desc = "안개"; }
-          else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) { icon = "🌧"; desc = "비"; }
-          else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) { icon = "❄️"; desc = "눈"; }
-          else if (code >= 95) { icon = "⛈"; desc = "천둥·번개"; }
-          weatherEl.textContent = `${icon} 평창 ${temp}°C · ${desc}`;
-        })
-        .catch(() => {
-          weatherEl.textContent = "🌤 강원 평창군 · 해발 700m 지역 날씨";
-        });
-    }
-    renderDateAndWeather();
-
     // =========================================================================
     // [필수 설정 1] Firebase 프로젝트 설정값 반영 완료
     // =========================================================================
@@ -482,7 +429,7 @@
     ];
 
     let articles = [];
-    let reportersMap = {};
+    let reportersMap = {}; // key: lowercase email -> { email, reporterName, appointedAt }
     let currentUser = null;
     let currentArticleId = null;
     let editingArticleId = null;
@@ -492,6 +439,7 @@
     let authMode = "login";
     let unsubscribeComments = null;
 
+    // 기사 이미지 목록 추출 (기존 단일 imageUrl 및 신규 images 배열 호환)
     function getArticleImages(article) {
       if (!article) return [];
       if (Array.isArray(article.images) && article.images.length) {
@@ -503,6 +451,7 @@
       return [];
     }
 
+    // 권한 판별 함수
     function isSuperAdmin() {
       return currentUser && currentUser.email && currentUser.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
     }
@@ -513,12 +462,14 @@
     function isAppointedReporter() {
       return isSuperAdmin() || Boolean(getReporterInfo());
     }
+    // 규칙 3: 본인이 작성한 기사만 수정/삭제 가능 (총관리자는 전체 관리 가능)
     function canManageArticle(article) {
       if (!currentUser || !article) return false;
       if (isSuperAdmin()) return true;
       return Boolean(getReporterInfo()) && article.authorUid === currentUser.uid;
     }
 
+    // 상단 UI 권한별 버튼 표시 갱신
     function updateHeaderRoleUI() {
       const badgeEl = document.getElementById("userStatusBadge");
       const openAuthBtn = document.getElementById("openAuthBtn");
@@ -554,6 +505,7 @@
       }
     }
 
+    // 다중 이미지 미리보기 및 압축 헬퍼
     function renderImagePreviewGrid() {
       const grid = document.getElementById("imagePreviewGrid");
       if (!draftImages.length) {
@@ -639,6 +591,7 @@
       renderImagePreviewGrid();
     };
 
+    // 실시간 기사 구독
     const qArticles = query(collection(db, "articles"), orderBy("createdAt", "desc"));
     onSnapshot(qArticles, (snapshot) => {
       articles = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -650,6 +603,7 @@
       }
     });
 
+    // 실시간 임명 기자 명단 구독
     onSnapshot(collection(db, "reporters"), (snapshot) => {
       reportersMap = {};
       snapshot.docs.forEach(d => {
@@ -659,6 +613,7 @@
       renderReporterList();
     });
 
+    // 로그인 상태 감지
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       updateHeaderRoleUI();
@@ -668,6 +623,7 @@
       }
     });
 
+    // 기사 상세 열기
     window.openArticle = async function(id) {
       const item = articles.find(a => a.id === id);
       if (!item) return;
@@ -701,6 +657,7 @@
       `).join("");
       document.getElementById("modalBody").textContent = item.body;
 
+      // 규칙 3: 본인 작성 기사일 때만 수정·삭제 버튼 표시
       const editBtn = document.getElementById("editArticleBtn");
       const delBtn = document.getElementById("deleteArticleBtn");
       if (canManageArticle(item)) {
@@ -711,6 +668,7 @@
         delBtn.classList.add("hidden");
       }
 
+      // 공감(좋아요) 상태 표시
       const likes = Array.isArray(item.likes) ? item.likes : [];
       document.getElementById("likeCount").textContent = likes.length;
       const likeBtn = document.getElementById("likeArticleBtn");
@@ -720,6 +678,7 @@
         likeBtn.classList.remove("liked");
       }
 
+      // 규칙 4: 로그인/회원가입 독자만 댓글 작성 가능, 비로그인 차단
       const commentInputArea = document.getElementById("commentInputArea");
       if (currentUser) {
         commentInputArea.innerHTML = `
@@ -759,6 +718,7 @@
       }).join("");
     }
 
+    // 규칙 4: 공감(좋아요) 클릭 처리
     document.getElementById("likeArticleBtn").onclick = async () => {
       if (!currentUser) {
         alert("로그인 또는 회원가입한 독자만 기사 공감을 누를 수 있습니다.");
@@ -776,6 +736,7 @@
       }
     };
 
+    // 규칙 4: 댓글 등록
     window.submitComment = async function() {
       if (!currentUser || !currentArticleId) return;
       const input = document.getElementById("newCommentInput");
@@ -800,6 +761,7 @@
       await deleteDoc(doc(db, "articles", currentArticleId, "comments", commentId));
     };
 
+    // 규칙 2 & 3: 기사 작성/수정 모달 열기
     document.getElementById("openWriteBtn").onclick = () => {
       if (!isAppointedReporter()) {
         alert("총관리자가 임명한 기자만 기사를 작성할 수 있습니다.");
@@ -840,6 +802,7 @@
       document.getElementById("editorModal").classList.add("open");
     };
 
+    // 기사 저장(신규 업로드 또는 수정)
     document.getElementById("saveArticleBtn").onclick = async () => {
       if (!isAppointedReporter()) return;
       const category = document.getElementById("artCategory").value;
@@ -900,6 +863,7 @@
       }
     };
 
+    // 규칙 3: 본인 작성 기사 삭제
     document.getElementById("deleteArticleBtn").onclick = async () => {
       const item = articles.find(a => a.id === currentArticleId);
       if (!canManageArticle(item)) {
@@ -912,6 +876,7 @@
       alert("기사가 삭제되었습니다.");
     };
 
+    // 규칙 1: 총관리자의 기자 임명 및 해임
     document.getElementById("openAdminBtn").onclick = () => {
       if (!isSuperAdmin()) return;
       renderReporterList();
@@ -960,6 +925,7 @@
       `).join("");
     }
 
+    // 로그인 / 회원가입 모달 제어
     window.openAuthModal = function() {
       switchAuthTab("login");
       document.getElementById("authModal").classList.add("open");
@@ -1002,6 +968,7 @@
 
     document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
+    // 기존 화면 렌더링 함수
     const navEl = document.getElementById("categoryNav");
     const heroArea = document.getElementById("heroArea");
     const subHeroArea = document.getElementById("subHeroArea");
