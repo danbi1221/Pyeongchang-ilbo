@@ -46,7 +46,10 @@
     .sec-head span { font-size: 12px; color: #68737d; }
 
     .hero-card { cursor: pointer; }
-    .hero-thumb { width: 100%; height: 220px; border-radius: 4px; background: linear-gradient(135deg, #215c4b, #4c8c77); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin-bottom: 12px; }
+    .hero-thumb { position: relative; width: 100%; height: 230px; border-radius: 4px; background: linear-gradient(135deg, #215c4b, #4c8c77); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin-bottom: 12px; overflow: hidden; }
+    .hero-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.05)); }
+    .hero-thumb .badge { position: relative; z-index: 1; }
     .badge { display: inline-block; background: #164e3f; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 3px; margin-bottom: 6px; width: fit-content; }
     .hero-title { font-size: 21px; font-weight: 800; line-height: 1.35; margin-bottom: 8px; }
     .hero-desc { font-size: 14px; color: #4b5563; }
@@ -54,13 +57,16 @@
     .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eceff3; }
     .sub-card { cursor: pointer; border: 1px solid #eceff3; padding: 11px; border-radius: 4px; }
     .sub-card:hover { background: #f9fbfa; }
+    .sub-card-img { width: 100%; height: 115px; object-fit: cover; border-radius: 4px; margin-bottom: 8px; display: block; }
     .sub-card h3 { font-size: 15px; font-weight: 700; margin: 4px 0 6px; line-height: 1.38; }
     .sub-card p { font-size: 13px; color: #5c6672; }
 
     .news-list { list-style: none; }
-    .news-item { padding: 11px 0; border-bottom: 1px solid #eceff3; cursor: pointer; }
+    .news-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eceff3; cursor: pointer; }
     .news-item:last-child { border-bottom: none; padding-bottom: 0; }
     .news-item:hover .item-title { color: #164e3f; text-decoration: underline; }
+    .news-item-text { flex: 1; min-width: 0; }
+    .news-thumb-sm { width: 78px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
     .item-meta { font-size: 12px; color: #164e3f; font-weight: 700; margin-bottom: 3px; }
     .item-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
     .item-summary { font-size: 13px; color: #5c6672; margin-top: 4px; }
@@ -86,12 +92,21 @@
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .modal-title { font-size: 22px; font-weight: 800; line-height: 1.38; margin-bottom: 8px; }
     .modal-date { font-size: 12px; color: #68737d; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .modal-photo { width: 100%; max-height: 400px; object-fit: contain; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 16px; display: none; }
+    .modal-photo.visible { display: block; }
     .modal-body { font-size: 15px; line-height: 1.75; color: #262b31; white-space: pre-line; min-height: 120px; }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
     .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd2d9; border-radius: 4px; font-size: 14px; font-family: inherit; }
     .form-group textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+    .image-upload-box { border: 1px dashed #9fb3ab; background: #f8fbfa; border-radius: 4px; padding: 12px; }
+    .image-upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .image-preview-wrap { margin-top: 10px; display: none; }
+    .image-preview-wrap.visible { display: block; }
+    .image-preview-img { max-width: 100%; max-height: 200px; border-radius: 4px; border: 1px solid #d5dedb; display: block; margin-bottom: 6px; }
+    .image-hint { font-size: 12px; color: #5c6672; margin-top: 6px; }
+
     .tab-row { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
     .tab-btn { border: 1px solid #cbd2d9; background: #f8fafc; padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: 700; }
     .tab-btn.active { background: #164e3f; color: #fff; border-color: #164e3f; }
@@ -254,6 +269,7 @@
       </div>
       <h2 class="modal-title" id="modalTitle"></h2>
       <div class="modal-date" id="modalDate"></div>
+      <img class="modal-photo" id="modalPhoto" alt="기사 첨부 사진" />
       <div class="modal-body" id="modalBody"></div>
 
       <div class="interact-box">
@@ -312,6 +328,20 @@
       <div class="form-group">
         <label>핵심 요약 (목록에 미리보기로 표시됩니다)</label>
         <input type="text" id="artSummary" placeholder="기사 핵심 내용을 1~2줄로 요약하세요" />
+      </div>
+      <div class="form-group">
+        <label>기사 사진 첨부 (선택)</label>
+        <div class="image-upload-box">
+          <input type="text" id="artImageUrl" placeholder="이미지 주소(https://...)를 입력하거나 아래에서 사진을 선택하세요" />
+          <div class="image-upload-row">
+            <input type="file" id="artImageFile" accept="image/*" style="width:auto; flex:1; min-width:180px; font-size:12px; padding:6px;" />
+            <button type="button" class="btn-outline" id="clearImageBtn" style="padding:6px 10px; font-size:12px;">사진 지우기</button>
+          </div>
+          <p class="image-hint">사진 파일을 선택하면 자동으로 가로 폭을 줄여 압축 저장합니다.</p>
+          <div class="image-preview-wrap" id="imagePreviewWrap">
+            <img id="imagePreviewImg" class="image-preview-img" alt="미리보기" />
+          </div>
+        </div>
       </div>
       <div class="form-group">
         <label>기사 본문</label>
@@ -397,6 +427,7 @@
     let currentUser = null;
     let currentArticleId = null;
     let editingArticleId = null;
+    let currentImageData = "";
     let selectedCategory = "전체보기";
     let keyword = "";
     let authMode = "login";
@@ -442,7 +473,7 @@
       badgeEl.classList.remove("hidden");
 
       if (isSuperAdmin()) {
-        badgeEl.textContent = `총관리자 (${currentUser.email})`;
+        badgeEl.textContent = "총관리자";
         openWriteBtn.classList.remove("hidden");
         openAdminBtn.classList.remove("hidden");
       } else if (getReporterInfo()) {
@@ -455,6 +486,72 @@
         openAdminBtn.classList.add("hidden");
       }
     }
+
+    // 이미지 미리보기 및 압축 헬퍼
+    function updateImagePreview(src) {
+      const wrap = document.getElementById("imagePreviewWrap");
+      const img = document.getElementById("imagePreviewImg");
+      const clean = (src || "").trim();
+      if (clean) {
+        img.src = clean;
+        wrap.classList.add("visible");
+      } else {
+        img.removeAttribute("src");
+        wrap.classList.remove("visible");
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 960, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let targetW = img.width;
+            let targetH = img.height;
+            if (targetW > maxWidth) {
+              targetH = Math.round((targetH * maxWidth) / targetW);
+              targetW = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => reject(new Error("이미지를 불러올 수 없습니다."));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error("파일을 읽는 중 오류가 발생했습니다."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("artImageUrl").addEventListener("input", (e) => {
+      currentImageData = e.target.value.trim();
+      updateImagePreview(currentImageData);
+    });
+
+    document.getElementById("artImageFile").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const compressedDataUrl = await compressImageFile(file);
+        currentImageData = compressedDataUrl;
+        document.getElementById("artImageUrl").value = compressedDataUrl;
+        updateImagePreview(compressedDataUrl);
+      } catch (err) {
+        alert("이미지 처리 오류: " + err.message);
+      }
+    });
+
+    document.getElementById("clearImageBtn").onclick = () => {
+      currentImageData = "";
+      document.getElementById("artImageUrl").value = "";
+      document.getElementById("artImageFile").value = "";
+      updateImagePreview("");
+    };
 
     // 실시간 기사 구독
     const qArticles = query(collection(db, "articles"), orderBy("createdAt", "desc"));
@@ -515,6 +612,14 @@
         <span>${item.date} │ ${item.authorName || "평창일보 편집국"}</span>
         <span>조회 ${item.views || 0}</span>
       `;
+      const photoEl = document.getElementById("modalPhoto");
+      if (item.imageUrl) {
+        photoEl.src = item.imageUrl;
+        photoEl.classList.add("visible");
+      } else {
+        photoEl.removeAttribute("src");
+        photoEl.classList.remove("visible");
+      }
       document.getElementById("modalBody").textContent = item.body;
 
       // 규칙 3: 본인 작성 기사일 때만 수정·삭제 버튼 표시
@@ -628,11 +733,15 @@
         return;
       }
       editingArticleId = null;
+      currentImageData = "";
       document.getElementById("editorHeading").textContent = "새 기사 작성 및 업로드";
       document.getElementById("saveArticleBtn").textContent = "기사 업로드";
       document.getElementById("artCategory").value = "평창뉴스";
       document.getElementById("artTitle").value = "";
       document.getElementById("artSummary").value = "";
+      document.getElementById("artImageUrl").value = "";
+      document.getElementById("artImageFile").value = "";
+      updateImagePreview("");
       document.getElementById("artBody").value = "";
       document.getElementById("editorModal").classList.add("open");
     };
@@ -644,11 +753,15 @@
         return;
       }
       editingArticleId = item.id;
+      currentImageData = item.imageUrl || "";
       document.getElementById("editorHeading").textContent = "기사 수정";
       document.getElementById("saveArticleBtn").textContent = "수정 내용 저장";
       document.getElementById("artCategory").value = item.category;
       document.getElementById("artTitle").value = item.title;
       document.getElementById("artSummary").value = item.summary;
+      document.getElementById("artImageUrl").value = currentImageData;
+      document.getElementById("artImageFile").value = "";
+      updateImagePreview(currentImageData);
       document.getElementById("artBody").value = item.body;
       closeModal("articleModal");
       document.getElementById("editorModal").classList.add("open");
@@ -660,6 +773,7 @@
       const category = document.getElementById("artCategory").value;
       const title = document.getElementById("artTitle").value.trim();
       const summary = document.getElementById("artSummary").value.trim();
+      const imageUrl = document.getElementById("artImageUrl").value.trim() || currentImageData;
       const body = document.getElementById("artBody").value.trim();
 
       if (!title || !body) {
@@ -667,42 +781,48 @@
         return;
       }
 
-      if (editingArticleId) {
-        const target = articles.find(a => a.id === editingArticleId);
-        if (!canManageArticle(target)) {
-          alert("본인이 작성한 기사만 수정할 수 있습니다.");
-          return;
-        }
-        await updateDoc(doc(db, "articles", editingArticleId), {
-          category,
-          title,
-          summary: summary || body.slice(0, 70) + "...",
-          body
-        });
-        alert("기사가 수정되었습니다.");
-      } else {
-        const now = new Date();
-        const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}`;
-        const authorName = isSuperAdmin()
-          ? "편집국장"
-          : (getReporterInfo()?.reporterName || currentUser.displayName || "평창일보 기자");
+      try {
+        if (editingArticleId) {
+          const target = articles.find(a => a.id === editingArticleId);
+          if (!canManageArticle(target)) {
+            alert("본인이 작성한 기사만 수정할 수 있습니다.");
+            return;
+          }
+          await updateDoc(doc(db, "articles", editingArticleId), {
+            category,
+            title,
+            summary: summary || body.slice(0, 70) + "...",
+            imageUrl,
+            body
+          });
+          alert("기사가 수정되었습니다.");
+        } else {
+          const now = new Date();
+          const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}`;
+          const authorName = isSuperAdmin()
+            ? "편집국장"
+            : (getReporterInfo()?.reporterName || currentUser.displayName || "평창일보 기자");
 
-        await addDoc(collection(db, "articles"), {
-          category,
-          title,
-          summary: summary || body.slice(0, 70) + "...",
-          body,
-          date: dateStr,
-          authorUid: currentUser.uid,
-          authorEmail: currentUser.email,
-          authorName,
-          likes: [],
-          views: 0,
-          createdAt: Date.now()
-        });
-        alert("새 기사가 업로드되었습니다.");
+          await addDoc(collection(db, "articles"), {
+            category,
+            title,
+            summary: summary || body.slice(0, 70) + "...",
+            imageUrl,
+            body,
+            date: dateStr,
+            authorUid: currentUser.uid,
+            authorEmail: currentUser.email,
+            authorName,
+            likes: [],
+            views: 0,
+            createdAt: Date.now()
+          });
+          alert("새 기사가 업로드되었습니다.");
+        }
+        closeModal("editorModal");
+      } catch (err) {
+        alert("기사 저장 오류: " + err.message);
       }
-      closeModal("editorModal");
     };
 
     // 규칙 3: 본인 작성 기사 삭제
@@ -857,6 +977,7 @@
         heroArea.innerHTML = `
           <article class="hero-card" onclick="openArticle('${top.id}')">
             <div class="hero-thumb">
+              ${top.imageUrl ? `<img src="${top.imageUrl}" alt="${top.title}" />` : ""}
               <span class="badge">${top.category}</span>
             </div>
             <h1 class="hero-title">${top.title}</h1>
@@ -870,6 +991,7 @@
       const subItems = filtered.slice(1, 3);
       subHeroArea.innerHTML = subItems.map(item => `
         <article class="sub-card" onclick="openArticle('${item.id}')">
+          ${item.imageUrl ? `<img class="sub-card-img" src="${item.imageUrl}" alt="${item.title}" />` : ""}
           <div class="item-meta">${item.category} · ${item.authorName || "편집국"}</div>
           <h3>${item.title}</h3>
           <p>${item.summary || ""}</p>
@@ -878,9 +1000,12 @@
 
       mainFeedList.innerHTML = filtered.length ? filtered.map(item => `
         <li class="news-item" onclick="openArticle('${item.id}')">
-          <div class="item-meta">${item.category} · ${item.date} · ${item.authorName || "편집국"}</div>
-          <div class="item-title">${item.title}</div>
-          <div class="item-summary">${item.summary || ""}</div>
+          <div class="news-item-text">
+            <div class="item-meta">${item.category} · ${item.date} · ${item.authorName || "편집국"}</div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-summary">${item.summary || ""}</div>
+          </div>
+          ${item.imageUrl ? `<img class="news-thumb-sm" src="${item.imageUrl}" alt="${item.title}" />` : ""}
         </li>
       `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
     }
@@ -889,25 +1014,34 @@
       const localItems = articles.filter(a => ["읍면·기관", "평창뉴스", "의회소식"].includes(a.category));
       localFeedList.innerHTML = localItems.length ? localItems.map(item => `
         <li class="news-item" onclick="openArticle('${item.id}')">
-          <div class="item-meta">${item.category}</div>
-          <div class="item-title">${item.title}</div>
-          <div class="item-summary">${item.summary || ""}</div>
+          <div class="news-item-text">
+            <div class="item-meta">${item.category}</div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-summary">${item.summary || ""}</div>
+          </div>
+          ${item.imageUrl ? `<img class="news-thumb-sm" src="${item.imageUrl}" alt="${item.title}" />` : ""}
         </li>
       `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
 
       const cultureItems = articles.filter(a => ["육아·학교", "문학광장", "건강정보", "문화소식"].includes(a.category));
       cultureFeedList.innerHTML = cultureItems.length ? cultureItems.map(item => `
         <li class="news-item" onclick="openArticle('${item.id}')">
-          <div class="item-meta">${item.category}</div>
-          <div class="item-title">${item.title}</div>
-          <div class="item-summary">${item.summary || ""}</div>
+          <div class="news-item-text">
+            <div class="item-meta">${item.category}</div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-summary">${item.summary || ""}</div>
+          </div>
+          ${item.imageUrl ? `<img class="news-thumb-sm" src="${item.imageUrl}" alt="${item.title}" />` : ""}
         </li>
       `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
 
       latestSideList.innerHTML = articles.length ? articles.slice(0, 5).map(item => `
         <li class="news-item" onclick="openArticle('${item.id}')">
-          <div class="item-meta">${item.date}</div>
-          <div class="item-title">${item.title}</div>
+          <div class="news-item-text">
+            <div class="item-meta">${item.date}</div>
+            <div class="item-title">${item.title}</div>
+          </div>
+          ${item.imageUrl ? `<img class="news-thumb-sm" src="${item.imageUrl}" alt="${item.title}" />` : ""}
         </li>
       `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
 
