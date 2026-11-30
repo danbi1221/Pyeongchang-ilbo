@@ -14,7 +14,6 @@
     .util-bar { background: #1d2633; color: #d8dee6; font-size: 12px; padding: 6px 0; }
     .util-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .util-links { display: flex; gap: 12px; align-items: center; }
-    .util-links a:hover { text-decoration: underline; }
     .role-pill { background: #2b384b; color: #9ee6cf; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 11px; }
 
     .site-header { background: #ffffff; border-bottom: 2px solid #164e3f; }
@@ -52,6 +51,8 @@
     .hero-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.05)); }
     .hero-thumb .badge { position: relative; z-index: 1; }
     .photo-count-tag { position: relative; z-index: 1; display: inline-block; background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; margin-left: 6px; }
+    .pin-tag { position: relative; z-index: 1; display: inline-block; background: #8b2635; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; margin-left: 6px; }
+    .pin-inline { display: inline-block; background: #8b2635; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
     .badge { display: inline-block; background: #164e3f; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 3px; margin-bottom: 6px; width: fit-content; }
     .hero-title { font-size: 21px; font-weight: 800; line-height: 1.35; margin-bottom: 8px; }
     .hero-desc { font-size: 14px; color: #4b5563; }
@@ -100,8 +101,12 @@
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd2d9; border-radius: 4px; font-size: 14px; font-family: inherit; }
+    .form-group input[type="text"], .form-group input[type="email"], .form-group input[type="password"], .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd2d9; border-radius: 4px; font-size: 14px; font-family: inherit; }
     .form-group textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+    .check-row { display: flex; align-items: center; gap: 8px; background: #f8fbfa; border: 1px solid #d5dedb; padding: 10px 12px; border-radius: 4px; }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #164e3f; cursor: pointer; }
+    .check-row label { margin-bottom: 0; cursor: pointer; color: #164e3f; font-size: 13px; font-weight: 700; }
+
     .image-upload-box { border: 1px dashed #9fb3ab; background: #f8fbfa; border-radius: 4px; padding: 12px; }
     .image-url-row { display: flex; gap: 8px; align-items: center; }
     .image-url-row input { flex: 1; }
@@ -143,9 +148,9 @@
       <span id="todayDate">평창 지역 종합 인터넷신문</span>
       <div class="util-links">
         <span id="userStatusBadge" class="role-pill hidden"></span>
-        <a href="https://example.com/about" target="_blank" rel="noopener noreferrer">매체소개</a>
-        <a href="https://example.com/report" target="_blank" rel="noopener noreferrer">기사제보</a>
-        <a href="https://example.com/ad" target="_blank" rel="noopener noreferrer">광고안내</a>
+        <a href="#footerInfo">매체소개</a>
+        <a href="#sideBanner">기사제보</a>
+        <a href="#sideBanner">광고안내</a>
       </div>
     </div>
   </div>
@@ -335,6 +340,12 @@
         <input type="text" id="artSummary" placeholder="기사 핵심 내용을 1~2줄로 요약하세요" />
       </div>
       <div class="form-group">
+        <div class="check-row">
+          <input type="checkbox" id="artPinned" />
+          <label for="artPinned">주요뉴스 고정 (상단 대표 기사로 우선 노출)</label>
+        </div>
+      </div>
+      <div class="form-group">
         <label>기사 사진 첨부 (여러 장 가능)</label>
         <div class="image-upload-box">
           <div class="image-url-row">
@@ -449,6 +460,15 @@
         return [article.imageUrl];
       }
       return [];
+    }
+
+    // 주요뉴스 고정 기사 우선 정렬
+    function sortArticlesWithPinned(list) {
+      return [...list].sort((a, b) => {
+        const pinDiff = (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
+        if (pinDiff !== 0) return pinDiff;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
     }
 
     // 권한 판별 함수
@@ -647,7 +667,7 @@
       document.getElementById("modalCategory").textContent = item.category;
       document.getElementById("modalTitle").textContent = item.title;
       document.getElementById("modalDate").innerHTML = `
-        <span>${item.date} │ ${item.authorName || "평창일보 편집국"}</span>
+        <span>${item.date} │ ${item.authorName || "평창일보 편집국"}${item.isPinned ? " │ 주요뉴스 고정" : ""}</span>
         <span>조회 ${item.views || 0}</span>
       `;
       const imgs = getArticleImages(item);
@@ -774,6 +794,7 @@
       document.getElementById("artCategory").value = "평창뉴스";
       document.getElementById("artTitle").value = "";
       document.getElementById("artSummary").value = "";
+      document.getElementById("artPinned").checked = false;
       document.getElementById("artImageUrl").value = "";
       document.getElementById("artImageFile").value = "";
       renderImagePreviewGrid();
@@ -794,6 +815,7 @@
       document.getElementById("artCategory").value = item.category;
       document.getElementById("artTitle").value = item.title;
       document.getElementById("artSummary").value = item.summary;
+      document.getElementById("artPinned").checked = Boolean(item.isPinned);
       document.getElementById("artImageUrl").value = "";
       document.getElementById("artImageFile").value = "";
       renderImagePreviewGrid();
@@ -808,6 +830,7 @@
       const category = document.getElementById("artCategory").value;
       const title = document.getElementById("artTitle").value.trim();
       const summary = document.getElementById("artSummary").value.trim();
+      const isPinned = document.getElementById("artPinned").checked;
       const pendingUrl = document.getElementById("artImageUrl").value.trim();
       const finalImages = pendingUrl ? [...draftImages, pendingUrl] : [...draftImages];
       const body = document.getElementById("artBody").value.trim();
@@ -828,6 +851,7 @@
             category,
             title,
             summary: summary || body.slice(0, 70) + "...",
+            isPinned,
             images: finalImages,
             imageUrl: finalImages[0] || "",
             body
@@ -844,6 +868,7 @@
             category,
             title,
             summary: summary || body.slice(0, 70) + "...",
+            isPinned,
             images: finalImages,
             imageUrl: finalImages[0] || "",
             body,
@@ -1001,11 +1026,11 @@
     };
 
     function renderMainFeed() {
-      const filtered = articles.filter(a => {
+      const filtered = sortArticlesWithPinned(articles.filter(a => {
         const matchCat = selectedCategory === "전체보기" || a.category === selectedCategory;
         const matchKey = !keyword || a.title.includes(keyword) || (a.summary || "").includes(keyword) || a.body.includes(keyword);
         return matchCat && matchKey;
-      });
+      }));
 
       document.getElementById("feedHeading").textContent = selectedCategory === "전체보기" ? "주요뉴스" : selectedCategory;
       document.getElementById("feedCount").textContent = `총 ${filtered.length}건`;
@@ -1019,6 +1044,7 @@
               ${topImgs[0] ? `<img src="${topImgs[0]}" alt="${top.title}" />` : ""}
               <div>
                 <span class="badge">${top.category}</span>
+                ${top.isPinned ? `<span class="pin-tag">고정</span>` : ""}
                 ${topImgs.length > 1 ? `<span class="photo-count-tag">사진 ${topImgs.length}장</span>` : ""}
               </div>
             </div>
@@ -1036,7 +1062,7 @@
         return `
           <article class="sub-card" onclick="openArticle('${item.id}')">
             ${subImgs[0] ? `<img class="sub-card-img" src="${subImgs[0]}" alt="${item.title}" />` : ""}
-            <div class="item-meta">${item.category} · ${item.authorName || "편집국"}${subImgs.length > 1 ? ` · 사진 ${subImgs.length}장` : ""}</div>
+            <div class="item-meta">${item.category} · ${item.authorName || "편집국"}${item.isPinned ? `<span class="pin-inline">고정</span>` : ""}${subImgs.length > 1 ? ` · 사진 ${subImgs.length}장` : ""}</div>
             <h3>${item.title}</h3>
             <p>${item.summary || ""}</p>
           </article>
@@ -1048,7 +1074,7 @@
         return `
           <li class="news-item" onclick="openArticle('${item.id}')">
             <div class="news-item-text">
-              <div class="item-meta">${item.category} · ${item.date} · ${item.authorName || "편집국"}${imgs.length > 1 ? ` · 사진 ${imgs.length}장` : ""}</div>
+              <div class="item-meta">${item.category} · ${item.date} · ${item.authorName || "편집국"}${item.isPinned ? `<span class="pin-inline">고정</span>` : ""}${imgs.length > 1 ? ` · 사진 ${imgs.length}장` : ""}</div>
               <div class="item-title">${item.title}</div>
               <div class="item-summary">${item.summary || ""}</div>
             </div>
@@ -1059,13 +1085,13 @@
     }
 
     function renderSideSections() {
-      const localItems = articles.filter(a => ["읍면·기관", "평창뉴스", "의회소식"].includes(a.category));
+      const localItems = sortArticlesWithPinned(articles.filter(a => ["읍면·기관", "평창뉴스", "의회소식"].includes(a.category)));
       localFeedList.innerHTML = localItems.length ? localItems.map(item => {
         const imgs = getArticleImages(item);
         return `
           <li class="news-item" onclick="openArticle('${item.id}')">
             <div class="news-item-text">
-              <div class="item-meta">${item.category}</div>
+              <div class="item-meta">${item.category}${item.isPinned ? `<span class="pin-inline">고정</span>` : ""}</div>
               <div class="item-title">${item.title}</div>
               <div class="item-summary">${item.summary || ""}</div>
             </div>
@@ -1074,13 +1100,13 @@
         `;
       }).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
 
-      const cultureItems = articles.filter(a => ["육아·학교", "문학광장", "건강정보", "문화소식"].includes(a.category));
+      const cultureItems = sortArticlesWithPinned(articles.filter(a => ["육아·학교", "문학광장", "건강정보", "문화소식"].includes(a.category)));
       cultureFeedList.innerHTML = cultureItems.length ? cultureItems.map(item => {
         const imgs = getArticleImages(item);
         return `
           <li class="news-item" onclick="openArticle('${item.id}')">
             <div class="news-item-text">
-              <div class="item-meta">${item.category}</div>
+              <div class="item-meta">${item.category}${item.isPinned ? `<span class="pin-inline">고정</span>` : ""}</div>
               <div class="item-title">${item.title}</div>
               <div class="item-summary">${item.summary || ""}</div>
             </div>
@@ -1094,7 +1120,7 @@
         return `
           <li class="news-item" onclick="openArticle('${item.id}')">
             <div class="news-item-text">
-              <div class="item-meta">${item.date}</div>
+              <div class="item-meta">${item.date}${item.isPinned ? `<span class="pin-inline">고정</span>` : ""}</div>
               <div class="item-title">${item.title}</div>
             </div>
             ${imgs[0] ? `<img class="news-thumb-sm" src="${imgs[0]}" alt="${item.title}" />` : ""}
