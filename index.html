@@ -152,7 +152,7 @@
     .comment-list { list-style: none; }
     .comment-item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
     .comment-meta { display: flex; justify-content: space-between; color: #64748b; font-size: 12px; margin-bottom: 4px; }
-    .reporter-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 8px; font-size: 13px; }
+    .reporter-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 8px; font-size: 13px; gap: 8px; }
 
     @media (max-width: 920px) {
       .main-grid { grid-template-columns: 1fr; }
@@ -410,15 +410,15 @@
     </div>
   </div>
 
-  <!-- 4. 총관리자 전용 기자 임명/해임 관리 모달 -->
+  <!-- 4. 총관리자 전용 기자 임명/해임 및 가입 회원 조회 모달 -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-box">
       <div class="modal-top">
-        <strong style="font-size:17px; color:#8b2635;">⚙ 총관리자 전용 - 기자 임명 및 권한 관리</strong>
+        <strong style="font-size:17px; color:#8b2635;">⚙ 총관리자 전용 - 기자 임명 및 가입 회원 관리</strong>
         <button class="btn-outline" onclick="closeModal('adminModal')">닫기 ✕</button>
       </div>
       <p style="font-size:13px; color:#4b5563; margin-bottom:14px;">
-        사이트에 회원가입한 회원의 이메일을 등록하면 <strong>임명된 기자</strong> 권한이 부여됩니다. 임명된 기자만 기사를 작성·업로드할 수 있으며, 본인이 작성한 기사만 수정·삭제할 수 있습니다.
+        사이트에 회원가입한 회원의 이메일을 등록하면 <strong>임명된 기자</strong> 권한이 부여됩니다. 기자를 해임하더라도 기존에 작성된 기사는 그대로 유지되며, 새 기사 작성 및 수정·삭제 권한만 회수됩니다.
       </p>
       <div class="form-group">
         <label>임명할 기자의 가입 이메일</label>
@@ -432,9 +432,17 @@
 
       <div class="sec-head">
         <h2>현재 임명된 기자 명단</h2>
-        <span>해임 시 즉시 글쓰기 권한 회수</span>
+        <span>해임 시 기존 기사 유지 · 글쓰기 권한 회수</span>
       </div>
-      <div id="reporterListArea"></div>
+      <div id="reporterListArea" style="margin-bottom:20px;"></div>
+
+      <div id="memberDirectorySection" class="hidden">
+        <div class="sec-head">
+          <h2>회원가입 명단 (총관리자 전용)</h2>
+          <span id="memberCountLabel">총 0명</span>
+        </div>
+        <div id="memberListArea"></div>
+      </div>
     </div>
   </div>
 
@@ -530,6 +538,7 @@
 
     let articles = [];
     let adBanners = [];
+    let registeredMembers = [];
     let reportersMap = {}; // key: lowercase email -> { email, reporterName, appointedAt }
     let currentUser = null;
     let currentArticleId = null;
@@ -541,6 +550,7 @@
     let keyword = "";
     let authMode = "login";
     let unsubscribeComments = null;
+    let unsubscribeMembers = null;
     let readerFontFamily = "sans";
     let readerFontSizeIndex = 1; // 0: 작게, 1: 기본, 2: 크게, 3: 아주 크게
 
@@ -582,6 +592,86 @@
       if (isSuperAdmin()) return true;
       return Boolean(getReporterInfo()) && article.authorUid === currentUser.uid;
     }
+
+    // 가입 회원 문서 동기화 (회원가입 또는 로그인 시 기록)
+    async function syncUserRecord(user, explicitName = "") {
+      if (!user || !user.uid) return;
+      const email = (user.email || "").toLowerCase();
+      const displayName = explicitName || user.displayName || (email ? email.split("@")[0] : "회원");
+      const nowStr = new Date().toLocaleDateString("ko-KR");
+      try {
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          email,
+          displayName,
+          joinedAt: nowStr,
+          lastLoginAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    // 총관리자 전용 가입 회원 명단 구독/해제
+    function syncMemberSubscription() {
+      if (unsubscribeMembers) {
+        unsubscribeMembers();
+        unsubscribeMembers = null;
+      }
+      registeredMembers = [];
+      const sectionEl = document.getElementById("memberDirectorySection");
+      if (!isSuperAdmin()) {
+        sectionEl.classList.add("hidden");
+        renderMemberList();
+        return;
+      }
+      sectionEl.classList.remove("hidden");
+      const qUsers = query(collection(db, "users"), orderBy("lastLoginAt", "desc"));
+      unsubscribeMembers = onSnapshot(qUsers, (snapshot) => {
+        registeredMembers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderMemberList();
+      }, () => {
+        renderMemberList();
+      });
+    }
+
+    function renderMemberList() {
+      const sectionEl = document.getElementById("memberDirectorySection");
+      const listEl = document.getElementById("memberListArea");
+      const countEl = document.getElementById("memberCountLabel");
+      if (!isSuperAdmin()) {
+        sectionEl.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+      sectionEl.classList.remove("hidden");
+      countEl.textContent = `총 ${registeredMembers.length}명`;
+      if (!registeredMembers.length) {
+        listEl.innerHTML = `<p class="empty-msg">조회된 가입 회원이 없습니다.</p>`;
+        return;
+      }
+      listEl.innerHTML = registeredMembers.map(m => {
+        const emailLower = (m.email || "").toLowerCase();
+        const isAdminRow = emailLower === SUPER_ADMIN_EMAIL.toLowerCase();
+        const rep = reportersMap[emailLower];
+        const roleLabel = isAdminRow ? "총관리자" : (rep ? `임명기자 (${rep.reporterName})` : "일반 회원");
+        return `
+          <div class="reporter-row">
+            <div>
+              <strong>${m.displayName || "이름 없음"}</strong> · <span class="role-pill" style="background:#eef2f1; color:#164e3f;">${roleLabel}</span>
+              <div style="font-size:12px; color:#64748b;">${m.email || ""} · 가입일 ${m.joinedAt || "-"}</div>
+            </div>
+            ${!isAdminRow ? `<button type="button" class="btn-outline" style="padding:5px 9px; font-size:12px;" onclick="prefillReporterForm('${m.email || ""}', '${(m.displayName || "").replace(/'/g, "\\'")}')">기자 임명 입력</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.prefillReporterForm = function(email, name) {
+      if (!isSuperAdmin()) return;
+      document.getElementById("repEmailInput").value = email;
+      if (!document.getElementById("repTitleInput").value.trim() && name) {
+        document.getElementById("repTitleInput").value = `${name} 기자`;
+      }
+    };
 
     // 에디터 모달 내 '주요뉴스 고정' 옵션 노출 동기화 (총관리자 전용)
     function syncPinOptionVisibility() {
@@ -636,7 +726,7 @@
       }
     };
 
-    // 상단 UI 권한별 버튼 표시 갱신 (광고 배너 관리는 총관리자만 표시)
+    // 상단 UI 권한별 버튼 표시 갱신 (광고 배너 관리·가입 회원 관리는 총관리자만 표시)
     function updateHeaderRoleUI() {
       const badgeEl = document.getElementById("userStatusBadge");
       const openAuthBtn = document.getElementById("openAuthBtn");
@@ -987,16 +1077,22 @@
       });
       updateHeaderRoleUI();
       renderReporterList();
+      renderMemberList();
     });
 
     // 로그인 상태 감지
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       updateHeaderRoleUI();
       syncPinOptionVisibility();
+      syncMemberSubscription();
       renderAdManageList();
+      if (user) {
+        await syncUserRecord(user);
+      }
       if (!isSuperAdmin()) {
         closeModal("adAdminModal");
+        closeModal("adminModal");
       }
       if (currentArticleId) {
         const item = articles.find(a => a.id === currentArticleId);
@@ -1040,7 +1136,7 @@
       document.getElementById("modalBody").textContent = item.body;
       applyReaderStyle();
 
-      // 본인 작성 기사일 때만 수정·삭제 버튼 표시 (총관리자는 전체 가능)
+      // 본인 작성 기사일 때만 수정·삭제 버튼 표시 (총관리자는 전체 가능, 해임된 기자는 불가)
       const editBtn = document.getElementById("editArticleBtn");
       const delBtn = document.getElementById("deleteArticleBtn");
       if (canManageArticle(item)) {
@@ -1270,10 +1366,14 @@
       alert("기사가 삭제되었습니다.");
     };
 
-    // 총관리자의 기자 임명 및 해임
+    // 총관리자의 기자 임명 및 해임 (해임 시 기존 작성 기사는 그대로 유지)
     document.getElementById("openAdminBtn").onclick = () => {
-      if (!isSuperAdmin()) return;
+      if (!isSuperAdmin()) {
+        alert("관리자 기능은 총관리자만 이용할 수 있습니다.");
+        return;
+      }
       renderReporterList();
+      renderMemberList();
       document.getElementById("adminModal").classList.add("open");
     };
 
@@ -1297,8 +1397,9 @@
 
     window.dismissReporter = async function(email) {
       if (!isSuperAdmin()) return;
-      if (!confirm(`${email} 계정의 기자 임명을 해제하시겠습니까?`)) return;
+      if (!confirm(`${email} 계정의 기자 임명을 해제하시겠습니까?\n기존에 작성된 기사는 그대로 유지됩니다.`)) return;
       await deleteDoc(doc(db, "reporters", email));
+      alert(`${email} 계정의 기자 임명이 해제되었습니다. 기존 작성 기사는 그대로 유지됩니다.`);
     };
 
     function renderReporterList() {
@@ -1345,7 +1446,8 @@
       }
       try {
         if (authMode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          await syncUserRecord(cred.user);
         } else {
           if (!name) {
             alert("표시할 닉네임을 입력해 주세요.");
@@ -1353,6 +1455,7 @@
           }
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(cred.user, { displayName: name });
+          await syncUserRecord(cred.user, name);
         }
         closeModal("authModal");
       } catch (err) {
