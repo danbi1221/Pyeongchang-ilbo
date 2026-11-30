@@ -377,9 +377,9 @@
     };
 
     // =========================================================================
-    // [필수 설정 2] 총관리자(본인)로 사용할 이메일 주소를 정확히 입력하세요.
+    // [총관리자 계정 설정] 지정된 총관리자 이메일 주소입니다.
     // =========================================================================
-    const SUPER_ADMIN_EMAIL = "admin@pyeongchang.kr";
+    const SUPER_ADMIN_EMAIL = "rkdckddn1123@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -495,12 +495,10 @@
       renderArticleDetail(item);
       document.getElementById("articleModal").classList.add("open");
 
-      // 조회수 1 증가
       try {
         await updateDoc(doc(db, "articles", id), { views: increment(1) });
       } catch (e) {}
 
-      // 댓글 실시간 구독
       if (unsubscribeComments) unsubscribeComments();
       const qComments = query(collection(db, "articles", id, "comments"), orderBy("createdAt", "asc"));
       unsubscribeComments = onSnapshot(qComments, (snap) => {
