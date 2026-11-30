@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>평창일보 - 해발 700m 평창의 생생한 현장, 바른 언론 평창일보</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #1f2328; background: #f4f5f7; line-height: 1.55; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+
+    .util-bar { background: #1d2633; color: #d8dee6; font-size: 12px; padding: 6px 0; }
+    .util-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .util-links { display: flex; gap: 12px; }
+
+    .site-header { background: #ffffff; border-bottom: 2px solid #164e3f; }
+    .header-main { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; }
+    .logo-title { font-size: 32px; font-weight: 900; color: #164e3f; letter-spacing: -1.5px; }
+    .logo-sub { font-size: 12px; color: #5c6672; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-outline { border: 1px solid #cbd2d9; background: #fff; padding: 7px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+    .btn-primary { border: none; background: #164e3f; color: #fff; padding: 8px 13px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+
+    .nav-bar { background: #164e3f; color: #fff; overflow-x: auto; white-space: nowrap; }
+    .nav-list { display: flex; list-style: none; }
+    .nav-item button { background: transparent; border: none; color: #e8f1ee; padding: 11px 13px; font-size: 14px; font-weight: 600; }
+    .nav-item button.active, .nav-item button:hover { background: #0e372c; color: #ffffff; }
+
+    .search-drawer { display: none; background: #eef2f1; border-bottom: 1px solid #d5dedb; padding: 12px 0; }
+    .search-drawer.open { display: block; }
+    .search-form { display: flex; gap: 8px; }
+    .search-form input { flex: 1; padding: 9px 12px; border: 1px solid #b8c4c0; border-radius: 4px; font-size: 14px; }
+
+    .main-grid { display: grid; grid-template-columns: 1.55fr 1.15fr 0.85fr; gap: 18px; margin: 16px auto 28px; }
+    .panel { background: #ffffff; border: 1px solid #dfe3e8; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #164e3f; padding-bottom: 8px; margin-bottom: 14px; }
+    .sec-head h2 { font-size: 17px; font-weight: 800; color: #164e3f; }
+    .sec-head span { font-size: 12px; color: #68737d; }
+
+    .hero-card { cursor: pointer; }
+    .hero-thumb { width: 100%; height: 220px; border-radius: 4px; background: linear-gradient(135deg, #215c4b, #4c8c77); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin-bottom: 12px; }
+    .badge { display: inline-block; background: #164e3f; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 3px; margin-bottom: 6px; width: fit-content; }
+    .hero-title { font-size: 21px; font-weight: 800; line-height: 1.35; margin-bottom: 8px; }
+    .hero-desc { font-size: 14px; color: #4b5563; }
+
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eceff3; }
+    .sub-card { cursor: pointer; border: 1px solid #eceff3; padding: 11px; border-radius: 4px; }
+    .sub-card:hover { background: #f9fbfa; }
+    .sub-card h3 { font-size: 15px; font-weight: 700; margin: 4px 0 6px; line-height: 1.38; }
+    .sub-card p { font-size: 13px; color: #5c6672; }
+
+    .news-list { list-style: none; }
+    .news-item { padding: 11px 0; border-bottom: 1px solid #eceff3; cursor: pointer; }
+    .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .news-item:hover .item-title { color: #164e3f; text-decoration: underline; }
+    .item-meta { font-size: 12px; color: #164e3f; font-weight: 700; margin-bottom: 3px; }
+    .item-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+    .item-summary { font-size: 13px; color: #5c6672; margin-top: 4px; }
+
+    .rank-list { list-style: none; }
+    .rank-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #eceff3; cursor: pointer; font-size: 14px; }
+    .rank-num { width: 22px; height: 22px; background: #164e3f; color: #fff; font-size: 12px; font-weight: 800; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .banner-box { background: #f2f7f5; border: 1px solid #cfe0da; border-radius: 4px; padding: 13px; margin-bottom: 12px; }
+    .banner-box h3 { font-size: 15px; color: #164e3f; margin-bottom: 4px; }
+    .banner-box p { font-size: 13px; color: #4b5563; }
+
+    .site-footer { background: #222831; color: #b8c0ca; font-size: 12px; padding: 22px 0 30px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #37404c; color: #e5e9ef; }
+
+    .empty-msg { padding: 18px 0; color: #68737d; font-size: 13px; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; padding: 18px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box { background: #fff; max-width: 720px; width: 100%; border-radius: 6px; padding: 22px; margin-top: 24px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-title { font-size: 22px; font-weight: 800; line-height: 1.38; margin-bottom: 8px; }
+    .modal-date { font-size: 12px; color: #68737d; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+    .modal-body { font-size: 15px; line-height: 1.75; color: #262b31; white-space: pre-line; }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .sub-grid { grid-template-columns: 1fr; }
+      .logo-title { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="util-bar">
+    <div class="container util-inner">
+      <span id="todayDate">평창 지역 종합 인터넷신문</span>
+      <div class="util-links">
+        <a href="#footerInfo">매체소개</a>
+        <a href="#sideBanner">기사제보</a>
+        <a href="#sideBanner">광고안내</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-main">
+      <div>
+        <div class="logo-title">평창일보</div>
+        <div class="logo-sub">해발 700m 평창의 생생한 현장, 바른 언론 평창일보</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" id="toggleSearchBtn">기사검색</button>
+        <button class="btn-primary">기사제보</button>
+      </div>
+    </div>
+    <nav class="nav-bar">
+      <div class="container">
+        <ul class="nav-list" id="categoryNav"></ul>
+      </div>
+    </nav>
+    <div class="search-drawer" id="searchDrawer">
+      <div class="container">
+        <div class="search-form">
+          <input type="text" id="searchInput" placeholder="제목 또는 내용 검색어 입력..." />
+          <button class="btn-primary" id="searchBtn">검색</button>
+          <button class="btn-outline" id="resetBtn">초기화</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-grid">
+      <section>
+        <div class="panel">
+          <div class="sec-head">
+            <h2 id="feedHeading">주요뉴스</h2>
+            <span id="feedCount">총 0건</span>
+          </div>
+          <div id="heroArea"></div>
+          <div class="sub-grid" id="subHeroArea"></div>
+        </div>
+
+        <div class="panel">
+          <div class="sec-head">
+            <h2>카테고리별 기사 목록</h2>
+            <span>클릭 시 전문 보기</span>
+          </div>
+          <ul class="news-list" id="mainFeedList"></ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="panel">
+          <div class="sec-head">
+            <h2>읍면·기관 소식</h2>
+            <span>우리 동네 현장</span>
+          </div>
+          <ul class="news-list" id="localFeedList"></ul>
+        </div>
+
+        <div class="panel">
+          <div class="sec-head">
+            <h2>육아·학교 &amp; 문화·문학</h2>
+            <span>생활·기고</span>
+          </div>
+          <ul class="news-list" id="cultureFeedList"></ul>
+        </div>
+      </section>
+
+      <aside id="sideBanner">
+        <div class="panel">
+          <div class="sec-head">
+            <h2>이 시각 최신 뉴스</h2>
+            <span>실시간</span>
+          </div>
+          <ul class="news-list" id="latestSideList"></ul>
+        </div>
+
+        <div class="panel">
+          <div class="sec-head">
+            <h2>많이 읽은 기사</h2>
+            <span>TOP 5</span>
+          </div>
+          <ul class="rank-list" id="popularList"></ul>
+        </div>
+
+        <div class="banner-box">
+          <h3>기사제보 및 독자투고</h3>
+          <p>평창 우리 동네 미담, 행사 소식, 시·수필 기고를 기다립니다.</p>
+        </div>
+        <div class="banner-box">
+          <h3>지면·배너 광고안내</h3>
+          <p>지역 소상공인 및 기관 홍보 문의 안내 영역입니다.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <footer class="site-footer" id="footerInfo">
+    <div class="container">
+      <div class="footer-links">
+        <span>평창일보 소개</span>
+        <span>광고제안</span>
+        <span>기사제보</span>
+        <span>칼럼니스트</span>
+        <span>청소년보호정책</span>
+      </div>
+      <p>평창일보 │ 등록번호 : │ 발행·편집인 : │ 주소 : 강원특별자치도 평창군 │ 전화 : </p>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="articleModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <span class="badge" id="modalCategory">주요뉴스</span>
+        <button class="btn-outline" id="closeModalBtn">닫기 ✕</button>
+      </div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-date" id="modalDate"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      "전체보기", "강원뉴스", "평창뉴스", "주요뉴스", "영상뉴스",
+      "육아·학교", "기획·상상", "기고·정보", "의회소식", "문화소식",
+      "읍면·기관", "지부·종합뉴스", "문학광장", "동화연재", "건강정보", "구인구직"
+    ];
+
+    const articles = [];
+
+    let selectedCategory = "전체보기";
+    let keyword = "";
+
+    const navEl = document.getElementById("categoryNav");
+    const heroArea = document.getElementById("heroArea");
+    const subHeroArea = document.getElementById("subHeroArea");
+    const mainFeedList = document.getElementById("mainFeedList");
+    const localFeedList = document.getElementById("localFeedList");
+    const cultureFeedList = document.getElementById("cultureFeedList");
+    const latestSideList = document.getElementById("latestSideList");
+    const popularList = document.getElementById("popularList");
+
+    function openArticle(id) {
+      const item = articles.find(a => a.id === id);
+      if (!item) return;
+      document.getElementById("modalCategory").textContent = item.category;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalDate").textContent = item.date + " │ 평창일보 편집국";
+      document.getElementById("modalBody").textContent = item.body;
+      document.getElementById("articleModal").classList.add("open");
+    }
+
+    function renderNav() {
+      navEl.innerHTML = categories.map(cat => `
+        <li class="nav-item">
+          <button class="${selectedCategory === cat ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
+        </li>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderNav();
+      renderMainFeed();
+    }
+
+    function renderMainFeed() {
+      const filtered = articles.filter(a => {
+        const matchCat = selectedCategory === "전체보기" || a.category === selectedCategory;
+        const matchKey = !keyword || a.title.includes(keyword) || a.summary.includes(keyword) || a.body.includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      document.getElementById("feedHeading").textContent = selectedCategory === "전체보기" ? "주요뉴스" : selectedCategory;
+      document.getElementById("feedCount").textContent = `총 ${filtered.length}건`;
+
+      const top = filtered[0];
+      if (top) {
+        heroArea.innerHTML = `
+          <article class="hero-card" onclick="openArticle(${top.id})">
+            <div class="hero-thumb">
+              <span class="badge">${top.category}</span>
+            </div>
+            <h1 class="hero-title">${top.title}</h1>
+            <p class="hero-desc">${top.summary}</p>
+          </article>
+        `;
+      } else {
+        heroArea.innerHTML = `<p class="empty-msg">등록된 기사가 없습니다.</p>`;
+      }
+
+      const subItems = filtered.slice(1, 3);
+      subHeroArea.innerHTML = subItems.map(item => `
+        <article class="sub-card" onclick="openArticle(${item.id})">
+          <div class="item-meta">${item.category}</div>
+          <h3>${item.title}</h3>
+          <p>${item.summary}</p>
+        </article>
+      `).join("");
+
+      mainFeedList.innerHTML = filtered.length ? filtered.map(item => `
+        <li class="news-item" onclick="openArticle(${item.id})">
+          <div class="item-meta">${item.category} · ${item.date}</div>
+          <div class="item-title">${item.title}</div>
+          <div class="item-summary">${item.summary}</div>
+        </li>
+      `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
+    }
+
+    function renderSideSections() {
+      const localItems = articles.filter(a => ["읍면·기관", "평창뉴스", "의회소식"].includes(a.category));
+      localFeedList.innerHTML = localItems.length ? localItems.map(item => `
+        <li class="news-item" onclick="openArticle(${item.id})">
+          <div class="item-meta">${item.category}</div>
+          <div class="item-title">${item.title}</div>
+          <div class="item-summary">${item.summary}</div>
+        </li>
+      `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
+
+      const cultureItems = articles.filter(a => ["육아·학교", "문학광장", "건강정보", "문화소식"].includes(a.category));
+      cultureFeedList.innerHTML = cultureItems.length ? cultureItems.map(item => `
+        <li class="news-item" onclick="openArticle(${item.id})">
+          <div class="item-meta">${item.category}</div>
+          <div class="item-title">${item.title}</div>
+          <div class="item-summary">${item.summary}</div>
+        </li>
+      `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
+
+      latestSideList.innerHTML = articles.length ? articles.slice(0, 5).map(item => `
+        <li class="news-item" onclick="openArticle(${item.id})">
+          <div class="item-meta">${item.date}</div>
+          <div class="item-title">${item.title}</div>
+        </li>
+      `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
+
+      popularList.innerHTML = articles.length ? articles.slice(0, 5).map((item, idx) => `
+        <li class="rank-item" onclick="openArticle(${item.id})">
+          <span class="rank-num">${idx + 1}</span>
+          <span>${item.title}</span>
+        </li>
+      `).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
+    }
+
+    document.getElementById("toggleSearchBtn").onclick = () => {
+      document.getElementById("searchDrawer").classList.toggle("open");
+    };
+    document.getElementById("searchBtn").onclick = () => {
+      keyword = document.getElementById("searchInput").value.trim();
+      renderMainFeed();
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      keyword = "";
+      document.getElementById("searchInput").value = "";
+      selectedCategory = "전체보기";
+      renderNav();
+      renderMainFeed();
+    };
+    document.getElementById("closeModalBtn").onclick = () => {
+      document.getElementById("articleModal").classList.remove("open");
+    };
+    document.getElementById("articleModal").onclick = (e) => {
+      if (e.target.id === "articleModal") e.target.classList.remove("open");
+    };
+
+    renderNav();
+    renderMainFeed();
+    renderSideSections();
+  </script>
+</body>
+</html>
