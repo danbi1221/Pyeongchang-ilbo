@@ -885,7 +885,7 @@
 
         <div class="panel">
           <div class="sec-head">
-            <h2>정치 &amp; 행정</h2>
+            <h2>정치·행정</h2>
             <span>정책·현안</span>
           </div>
           <ul class="news-list" id="policyFeedList"></ul>
@@ -1227,9 +1227,8 @@
     const db = getFirestore(app);
 
     const categories = [
-      "전체보기", "주요뉴스", "평창뉴스", "정치", "행정",
-      "강원뉴스", "영상뉴스", "육아·학교", "기획·상상",
-      "읍면·기관", "지부·종합뉴스", "구인구직"
+      "전체보기", "주요뉴스", "평창뉴스", "정치·행정",
+      "강원뉴스", "영상뉴스", "읍면·기관", "종합뉴스", "구인구직"
     ];
 
     const fontSizeSteps = ["size-sm", "size-md", "size-lg", "size-xl"];
@@ -2594,7 +2593,7 @@
         `;
       }).join("") : `<li class="empty-msg">등록된 기사가 없습니다.</li>`;
 
-      const policyItems = sortArticlesWithPinned(articles.filter(a => ["정치", "행정"].includes(a.category)));
+      const policyItems = sortArticlesWithPinned(articles.filter(a => a.category === "정치·행정"));
       policyFeedList.innerHTML = policyItems.length ? policyItems.map(item => {
         const imgs = getArticleImages(item);
         return `
