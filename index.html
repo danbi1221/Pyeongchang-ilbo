@@ -1020,12 +1020,12 @@
         <div><strong>닉네임 / 표시명:</strong> <span id="accountDisplayName">-</span></div>
         <div><strong>이메일:</strong> <span id="accountEmail">-</span></div>
         <div><strong>회원 구분:</strong> <span id="accountRoleLabel">-</span></div>
-        <div><strong>이메일 인증 상태:</strong> <span id="accountVerifyStatus">-</span></div>
+        <div><strong>가입 인증 상태:</strong> <span id="accountVerifyStatus">-</span></div>
       </div>
 
       <div class="verify-box" id="verifyActionBox">
         <div id="verifyGuideText">
-          이메일 받은편지함(및 스팸함)에서 인증 링크를 눌러 인증을 완료해 주세요.
+          이메일로 발송된 인증 메일의 링크를 클릭한 뒤 [인증 완료 확인]을 눌러 주세요.
         </div>
         <div class="verify-actions">
           <button type="button" class="btn-primary" style="padding:6px 11px; font-size:12px;" id="resendVerifyBtn">인증 메일 다시 보내기</button>
@@ -1632,13 +1632,15 @@
       const verifyGuideEl = document.getElementById("verifyGuideText");
 
       if (currentUser.emailVerified) {
-        verifyStatusEl.textContent = "인증 완료";
-        verifyGuideEl.textContent = "이메일 주소 인증이 완료되었습니다.";
+        verifyStatusEl.textContent = "인증 완료 (회원가입 인증됨)";
+        verifyGuideEl.textContent = "이메일 인증 링크 확인이 완료되어 회원가입 인증이 끝났습니다.";
         document.getElementById("resendVerifyBtn").classList.add("hidden");
+        document.getElementById("refreshVerifyBtn").classList.add("hidden");
       } else {
-        verifyStatusEl.textContent = "미인증 (메일 확인 필요)";
-        verifyGuideEl.textContent = "입력하신 이메일의 받은편지함(또는 스팸함)에서 인증 메일 링크를 눌러 주세요.";
+        verifyStatusEl.textContent = "인증 대기 중 (메일 링크 클릭 필요)";
+        verifyGuideEl.textContent = "입력하신 이메일 받은편지함(또는 스팸함)에서 인증 메일 링크를 클릭한 뒤 [인증 완료 확인]을 눌러 주세요.";
         document.getElementById("resendVerifyBtn").classList.remove("hidden");
+        document.getElementById("refreshVerifyBtn").classList.remove("hidden");
       }
       verifyBoxEl.classList.remove("hidden");
 
@@ -1657,7 +1659,7 @@
       btn.disabled = true;
       try {
         await sendEmailVerification(currentUser);
-        alert("인증 메일을 다시 발송했습니다. 받은편지함과 스팸함을 확인해 주세요.");
+        alert("인증 메일을 다시 발송했습니다. 받은편지함과 스팸함을 확인한 뒤 링크를 눌러 주세요.");
       } catch (err) {
         if (err.code === "auth/too-many-requests") {
           alert("인증 메일 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.");
@@ -1679,9 +1681,9 @@
         await syncUserRecord(currentUser);
         renderAccountModalInfo();
         if (currentUser.emailVerified) {
-          alert("이메일 인증이 확인되었습니다.");
+          alert("이메일 인증 링크 확인이 완료되어 회원가입 인증이 끝났습니다!");
         } else {
-          alert("아직 이메일 인증이 완료되지 않았습니다. 메일함의 인증 링크를 먼저 눌러 주세요.");
+          alert("아직 이메일 인증 링크가 클릭되지 않았습니다. 메일함에서 인증 메일을 먼저 눌러 주세요.");
         }
       } catch (err) {
         alert("인증 상태 확인 오류: " + err.message);
@@ -1695,6 +1697,7 @@
       try {
         await currentUser.reload();
         currentUser = auth.currentUser;
+        await syncUserRecord(currentUser);
       } catch (e) {}
       renderAccountModalInfo();
       document.getElementById("accountModal").classList.add("open");
@@ -2400,8 +2403,8 @@
       document.getElementById("signupNameGroup").classList.toggle("hidden", mode === "login");
       document.getElementById("authNoticeText").textContent = mode === "login"
         ? "등록된 이메일과 비밀번호로 로그인하세요."
-        : "회원가입 후 입력한 이메일로 인증 메일이 발송됩니다. 받은편지함(또는 스팸함)에서 인증 링크를 눌러 주세요.";
-      document.getElementById("submitAuthBtn").textContent = mode === "login" ? "로그인" : "회원가입 및 인증메일 발송";
+        : "회원가입을 누르면 입력한 이메일로 인증 메일이 발송됩니다. 메일에서 인증 링크를 클릭하면 가입 인증이 완료됩니다.";
+      document.getElementById("submitAuthBtn").textContent = mode === "login" ? "로그인" : "회원가입 (인증메일 발송)";
     };
 
     document.getElementById("submitAuthBtn").onclick = async () => {
@@ -2439,10 +2442,10 @@
           try {
             await sendEmailVerification(cred.user);
             closeModal("authModal");
-            alert(`회원가입이 완료되었습니다.\n${email} 주소로 인증 메일을 발송했으니 받은편지함(또는 스팸함)에서 인증 링크를 눌러 주세요.`);
+            alert(`인증 메일을 ${email}로 발송했습니다.\n받은편지함(또는 스팸함)에서 메일을 열어 인증 링크를 클릭해 주세요.`);
           } catch (mailErr) {
             closeModal("authModal");
-            alert(`회원가입은 완료되었으나 인증 메일 발송 중 문제가 발생했습니다: ${mailErr.message}\n[내 정보 / 탈퇴] 창에서 인증 메일을 다시 발송해 보세요.`);
+            alert(`인증 메일 발송 중 문제가 발생했습니다: ${mailErr.message}\n[내 정보 / 탈퇴] 창에서 인증 메일을 다시 발송해 보세요.`);
           }
         }
       } catch (err) {
